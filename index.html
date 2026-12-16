@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사무실 준비 도우미 | 평수만 넣으면 공간 구성·공사 기간까지 — 스페이스베이스</title>
+<meta name="description" content="들어갈 사무실 평수만 넣으면 회의실·업무석 구성, 비슷한 평수의 스페이스베이스 실제 현장, 실제 공정표로 본 공사 기간, 입주일 기준 착공일을 바로 보여 드립니다.">
+<style>
+  :root{--ink:#111;--sub:#666;--line:#e3e3e3;--bg:#f7f7f5;--accent:#111;--warn:#c0392b;--ok:#1e7a4c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","맑은 고딕","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  header{padding:28px 20px 8px;max-width:1180px;margin:0 auto}
+  header .brand{font-weight:800;letter-spacing:.08em;font-size:13px;color:var(--sub)}
+  h1{font-size:30px;margin:6px 0 6px}
+  header p{margin:0;color:var(--sub)}
+  main{max-width:1180px;margin:0 auto;padding:16px 20px 60px;display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+  .form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  @media (max-width:900px){.form{position:static;max-height:none}}
+  .step{font-size:12px;font-weight:700;color:var(--sub);margin:18px 0 8px;letter-spacing:.04em}
+  .step:first-child{margin-top:0}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #eee;font-size:15px}
+  .row small{display:block;color:var(--sub);font-size:12px}
+  input[type=number],input[type=date],input[type=text],input[type=tel],input[type=email]{width:120px;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-size:15px;font-family:inherit}
+  input[type=text],input[type=tel],input[type=email]{width:100%}
+  input[type=date]{width:160px}
+  .pyin{display:flex;align-items:center;gap:8px}
+  .pyin input{width:110px;font-size:26px;font-weight:800;text-align:center;padding:6px}
+  .pyin span{font-size:18px;color:var(--sub)}
+  input[type=range]{width:100%;margin:10px 0 2px}
+  .stepper{display:flex;align-items:center;gap:4px}
+  .stepper button{width:32px;height:34px;border:1px solid #ccc;background:#fafafa;border-radius:8px;font-size:18px;cursor:pointer}
+  .stepper input{width:58px;text-align:center}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:90px;padding:9px 8px;border:1px solid #ccc;background:#fff;border-radius:9px;font-size:14px;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .seg button small{display:block;font-size:11px;opacity:.75}
+  .auto{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f3f4ff;border-radius:9px;padding:8px 10px;font-size:13px;margin-bottom:4px}
+  .auto button{border:1px solid #5b6cff;color:#5b6cff;background:#fff;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .auto.custom{background:#fff7e0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{border:1px dashed #aaa;background:#fff;border-radius:16px;padding:5px 10px;font-size:13px;cursor:pointer;font-family:inherit}
+  .chips button:hover{border-color:#111}
+  .form,.results{min-width:0}
+  #roomRef{overflow-x:auto} #roomRef .tb{width:100%;font-size:13px} #roomRef .tb th,#roomRef .tb td{padding-left:4px;padding-right:4px}
+  .addrow{display:flex;gap:6px;align-items:center;margin-top:8px}
+  .addrow input[type=text]{flex:1;width:auto;min-width:0}
+  .addrow input[type=number]{width:64px;flex:none}
+  .addrow button{padding:8px 12px;border:0;background:#111;color:#fff;border-radius:8px;cursor:pointer;font-family:inherit}
+  .exrow .del{border:0;background:none;color:#c0392b;cursor:pointer;font-size:13px;margin-left:4px}
+  .linkbtn{border:0;background:none;color:#5b6cff;text-decoration:underline;cursor:pointer;font-size:13px;padding:0;font-family:inherit}
+  h2{font-size:18px;margin:0 0 12px}
+  h2 small{font-size:13px;font-weight:400;color:var(--sub);margin-left:6px}
+  .big{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+  .big .num{font-size:44px;font-weight:800;line-height:1}
+  .big .unit{font-size:18px;color:var(--sub);margin-left:4px}
+  .big .lab{font-size:13px;color:var(--sub);margin-bottom:4px}
+  .muted{color:var(--sub);font-size:13px}
+  .bar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:16px 0 10px;border:1px solid var(--line)}
+  .bar div{height:100%}
+  .legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;font-size:14px}
+  .legend span.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .legend b{float:right;font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media (max-width:1100px){.grid2{grid-template-columns:1fr}}
+  .results>.card,.results>.grid2{margin-bottom:24px}
+  .sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+  .site{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;background:#fff;transition:transform .15s,box-shadow .15s}
+  .site:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+  .site .ph{aspect-ratio:3/2;background:#eee center/cover no-repeat}
+  .site .tx{padding:10px 12px 12px;font-size:13px}
+  .site .tx b{display:block;font-size:15px}
+  .site .tx .days{display:inline-block;margin-top:6px;background:#111;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px}
+  .site .tx .days.no{background:#eee;color:#777}
+  .site .tx .nt{display:block;color:var(--sub);font-size:11px;margin-top:4px}
+  @media (max-width:600px){.sites{grid-template-columns:1fr 1fr;gap:10px}.site .tx{padding:8px;font-size:12px}.site .tx b{font-size:13px}#bucketTb td:last-child,#bucketTb th:last-child{display:none}.tb th,.tb td{padding:6px 4px}}
+  table.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  .tb th,.tb td{padding:7px 6px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+  .tb td:last-child{width:100%}
+  .tb th{font-size:12px;color:var(--sub);font-weight:600}
+  .tb tr.hit td{background:#fff7e0;font-weight:700}
+  .tb .rng{position:relative;height:10px;background:#f0f0f0;border-radius:5px;min-width:50px}
+  .tb .rng i{position:absolute;top:0;height:10px;background:#bbb;border-radius:5px}
+  .tb .rng em{position:absolute;top:-3px;width:4px;height:16px;background:#111;border-radius:2px}
+  .tl{list-style:none;margin:0;padding:0;position:relative}
+  .tl li{position:relative;padding:0 0 16px 26px}
+  .tl li:before{content:"";position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .tl li:after{content:"";position:absolute;left:10px;top:18px;bottom:0;width:2px;background:#ddd}
+  .tl li:last-child:after{display:none}
+  .tl li.soft:before{background:#bbb}
+  .tl .d{font-weight:700}
+  .tl .w{color:var(--sub);font-size:13px}
+  .alert{padding:10px 12px;border-radius:9px;font-size:14px;margin-top:8px}
+  .alert.warn{background:#fdecea;color:var(--warn)}
+  .alert.ok{background:#e8f5ee;color:var(--ok)}
+  .check{list-style:none;padding:0;margin:0}
+  .check li{padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
+  .check li label{display:flex;gap:10px;cursor:pointer}
+  .check li small{display:block;color:var(--sub)}
+  #bldBox>summary{cursor:pointer;list-style:none}
+  #bldBox>summary::-webkit-details-marker{display:none}
+  #bldBox>summary h2{margin:0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  #bldBox>summary h2:before{content:"▸";font-size:14px;color:#5b6cff}
+  #bldBox[open]>summary h2:before{content:"▾"}
+  #bldBox[open]>summary{margin-bottom:8px}
+  body.pdfmode #bldCard:has(#bldBox:not([open])){display:none!important}
+  @media print{#bldCard:has(#bldBox:not([open])){display:none!important}}
+  .check li.grp{font-size:12px;font-weight:700;color:#5b6cff;padding:14px 0 2px;border:0}
+  .check .ans.rf{margin-top:8px}
+  .more{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fafafa}
+  .more>summary{cursor:pointer;font-weight:700;font-size:14px}
+  .more>summary small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+  .more[open]>summary{margin-bottom:6px}
+  .rfwrap{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  .rfwrap .rg,.rfwrap .fnote{grid-column:1/-1}
+  @media (max-width:700px){.rfwrap{grid-template-columns:1fr}}
+  .rg{font-size:12px;font-weight:700;color:#5b6cff;margin:14px 0 4px}
+  .rf{margin:6px 0}
+  .rf>label.t{display:block;font-size:13px;color:#333;margin-bottom:3px}
+  .rf input[type=text],.rf select,.rf textarea{width:100%;padding:7px 9px;border:1px solid #ccc;border-radius:8px;font-size:14px;font-family:inherit;background:#fff}
+  .rf textarea{resize:vertical}
+  .rf .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .rf .opts label{display:flex;align-items:center;gap:4px;border:1px solid #ddd;background:#fff;border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer}
+  .rf .opts label:has(input:checked){border-color:#111;background:#111;color:#fff}
+  .rf .opts input{margin:0}
+  .rf input[type=file]{font-size:13px;width:100%}
+  .rf .fnote{font-size:12px;color:var(--sub)}
+  .check .ans{display:none;margin:8px 0 2px 30px}
+  .check li.open .ans{display:block}
+  .check li.open > label span{font-weight:600}
+  .check .ans textarea{width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-size:14px;font-family:inherit;resize:vertical}
+  .check .ans textarea:focus{outline:2px solid #5b6cff;border-color:#5b6cff}
+  .cta{background:var(--accent);color:#fff;border-radius:14px;padding:22px}
+  .cta h2{color:#fff}
+  .cta textarea{width:100%;height:240px;border-radius:9px;border:0;padding:12px;font-family:inherit;font-size:13px;resize:vertical}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .btn{display:inline-block;padding:12px 18px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;border:0;text-decoration:none;font-family:inherit}
+  .btn.white{background:#fff;color:#111}
+  .btn.line{background:transparent;color:#fff;border:1px solid #fff}
+  .faq details{border-bottom:1px solid #eee;padding:10px 0}
+  .faq summary{cursor:pointer;font-weight:600}
+  .note{font-size:12px;color:var(--sub);margin-top:10px}
+  #copied{display:none;margin-left:6px;font-size:13px}
+  #mbar{display:none}
+  @media (max-width:900px){
+    #mbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:12px 18px;justify-content:space-between;align-items:center;z-index:9;font-size:14px}
+    #mbar b{font-size:20px}
+    #mbar a{color:#111;background:#fff;padding:8px 14px;border-radius:9px;font-weight:700;text-decoration:none}
+    body{padding-bottom:64px}
+  }
+  #sendBox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;align-items:center;justify-content:center;padding:16px}
+  #sendBox.on{display:flex}
+  #sendBox .in{background:#fff;color:#111;border-radius:14px;padding:22px;max-width:420px;width:100%}
+  #sendBox h3{margin:0 0 8px;font-size:18px}
+  #sendBox p{margin:0 0 10px;font-size:14px;color:#444}
+  #sendBox .btns{justify-content:flex-end}
+  #sendBox .btn.gray{background:#eee;color:#111}
+  #sendBox .btn.black{background:#111;color:#fff}
+  #printSum,#printHead{display:none}
+  /* 휴대폰·패드·노트북 공통 */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{overflow-x:clip}
+  input,textarea,select{font-size:16px!important}               /* 아이폰에서 칸 누를 때 화면 확대 막기 */
+  .pyin input{font-size:26px!important}
+  .seg button small{font-size:12px}
+  #sendBox .in{max-height:calc(100dvh - 32px);overflow:auto;-webkit-overflow-scrolling:touch}
+  /* 손가락으로 누르는 기기: 누르는 곳을 크게 */
+  @media (pointer:coarse){
+    .stepper button{width:40px;height:40px}
+    .stepper input{height:40px}
+    .chips button{padding:9px 12px}
+    .auto button{padding:8px 12px}
+    .rf .opts label{padding:9px 12px}
+    .check li label{padding:4px 0}
+    .check li input[type=checkbox],#lounge,#sendAgree{width:22px!important;height:22px!important;flex:none}
+    .more>summary,#bldBox>summary,.faq summary{padding:8px 0}
+    .linkbtn{padding:8px 0}
+    .seg button{min-height:48px}
+    .site:hover{transform:none;box-shadow:none}
+    .form{position:static;max-height:none;overflow:visible}   /* 패드 가로: 칸 안에서 따로 스크롤 안 되게 */
+  }
+  /* PDF 자동 만들기 때 잠깐 쓰는 모양 (인쇄 모양과 같게) */
+  body.pdfmode .form,body.pdfmode .cta .btns,body.pdfmode .cta textarea,body.pdfmode .cta p,body.pdfmode header p,body.pdfmode #mbar,body.pdfmode #sendBox,body.pdfmode .faq,body.pdfmode #ask,body.pdfmode .check li>label>input{display:none!important}
+  body.pdfmode .check li:not(.open) .ans{display:none} body.pdfmode .check .ans textarea{border:0;padding:0;resize:none}
+  body.pdfmode main{display:block;padding:0 20px;max-width:900px} body.pdfmode{background:#fff;padding-bottom:0}
+  body.pdfmode header{max-width:900px}
+  body.pdfmode .cta{background:#fff;color:#111;border:1px solid #ccc} body.pdfmode .cta h2{color:#111}
+  body.pdfmode #printSum{display:block;white-space:pre-wrap;font-family:inherit;font-size:13px;margin:0}
+  body.pdfmode #printHead{display:block;font-size:12px;color:#666;margin-top:4px}
+  body.pdfmode .site:hover{transform:none;box-shadow:none}
+  @media print{
+    .form,.cta .btns,.cta textarea,.cta p,header p,#mbar,#sendBox,.faq,#ask,.check li>label>input{display:none!important}
+    .check li:not(.open) .ans{display:none}.check .ans textarea{border:0;padding:0 0 0 0;resize:none}
+    main{display:block;padding:0}body{background:#fff}.card{break-inside:avoid;border-color:#ccc}
+    .cta{background:#fff;color:#111;border:1px solid #ccc}.cta h2{color:#111}
+    #printSum{display:block;white-space:pre-wrap;font-family:inherit;font-size:13px;margin:0}
+    #printHead{display:block;font-size:12px;color:#666;margin-top:4px}
+    .site{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SPACEBASE · 사무실 준비 도우미</div>
+  <h1>들어갈 사무실, 몇 평인가요?</h1>
+  <p>평수만 넣으면 <b>회의실·업무석 구성 · 비슷한 평수의 우리 실제 현장 · 실제 공정표로 본 공사 기간 · 입주일 기준 착공일</b>을 바로 보여 드립니다.</p>
+  <div id="printHead"></div>
+</header>
+
+<main>
+  <!-- 입력 -->
+  <section class="card form" aria-label="입력">
+    <div class="step">1. 평수</div>
+    <div class="pyin"><input type="number" id="pyIn" inputmode="decimal" min="10" max="3000" value="100"><span>평</span></div>
+    <input type="range" id="pyRange" min="10" max="800" step="1" value="100" aria-label="평수 조절">
+    <div class="seg" data-name="areaType" style="margin-top:8px">
+      <button data-v="net">전용면적<small>실제로 쓰는 넓이</small></button>
+      <button data-v="lease">계약면적<small>임대 광고에 적힌 넓이</small></button>
+    </div>
+    <div class="muted" id="netNote" style="margin-top:6px"></div>
+
+    <div class="step">2. 공간 구성 <span style="font-weight:400">— 평수에 맞게 자동으로 채워져요. 필요한 대로 고치세요</span></div>
+    <span id="roomSum" hidden></span>
+    <div class="auto" id="autoBox"><span id="autoMsg"></span><button type="button" id="autoBtn">평수에 맞게 다시 채우기</button></div>
+    <div class="row"><span>작은 회의실<small>4명</small></span><span class="stepper" data-for="mtS"></span></div>
+    <div class="row"><span>중간 회의실<small>8명</small></span><span class="stepper" data-for="mtM"></span></div>
+    <div class="row"><span>큰 회의실<small>12명 이상</small></span><span class="stepper" data-for="mtL"></span></div>
+    <div class="row"><span>대표실·임원실</span><span class="stepper" data-for="exec"></span></div>
+    <div class="row"><span>1인 통화 부스<small>화상회의·전화용</small></span><span class="stepper" data-for="booth"></span></div>
+    <div class="row"><span>휴게실<small>리클라이너·수면실</small></span><span class="stepper" data-for="relax"></span></div>
+    <div class="row"><span>손님 접견실</span><span class="stepper" data-for="guest"></span></div>
+    <div class="row"><span>교육실·세미나실<small>30명</small></span><span class="stepper" data-for="edu"></span></div>
+    <div class="row"><span>창고·서버실</span><span class="stepper" data-for="store"></span></div>
+    <div class="row"><span>라운지·탕비실</span><input type="checkbox" id="lounge" checked style="width:20px;height:20px"></div>
+    <div id="extraList"></div>
+    <div class="addbox">
+      <div class="muted" style="margin:10px 0 6px">+ 공간 추가 — 눌러서 넣거나, 이름과 크기를 직접 적으세요</div>
+      <div class="chips" id="chips"></div>
+      <div class="addrow"><input type="text" id="exName" placeholder="공간 이름 (예: 스튜디오)"><input type="number" id="exSize" inputmode="decimal" placeholder="크기" min="1"><span>평</span><button type="button" id="exAdd">추가</button></div>
+    </div>
+
+
+    <div class="step">3. 공간 느낌</div>
+    <div class="seg" data-name="feel">
+      <button data-v="tight">알뜰하게<small>자리 많이</small></button>
+      <button data-v="std">보통<small>대부분 회사</small></button>
+      <button data-v="wide">여유 있게<small>넓은 통로·라운지</small></button>
+    </div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">스페이스베이스 실제 도면 12곳의 좌석 수 기준 — 알뜰하게 1자리 약 1.8평 · 보통 약 3평 · 여유 있게 약 3.7평 (회의실·통로 포함 전체 평수 ÷ 좌석)</p>
+
+
+    <div class="step">4. 입주하고 싶은 날</div>
+    <div class="row">입주하고 싶은 날 <input type="date" id="moveIn"></div>
+
+    <div class="step">5. 앉을 사람 수 (선택)</div>
+    <div class="row"><span>앉을 사람 수<small>1년 뒤 늘어날 인원까지</small></span><span class="stepper" data-for="staff"></span></div>
+    <div class="muted" id="staffTip"></div>
+
+
+   <p class="muted" style="margin-top:14px">회사·연락처와 자세한 요청은 결과 아래 <a href="#ask" class="linkbtn" style="font-size:13px">‘견적 상담 받기’</a>에서 적어요. 결과부터 편하게 보세요.</p>
+  </section>
+
+  <!-- 결과 -->
+  <section class="results" aria-label="결과" id="result">
+    <div class="card">
+      <h2>① 이 평수에 들어가는 공간</h2>
+      <div class="big">
+        <div><div class="lab">앉을 수 있는 자리</div><span class="num" id="seats">-</span><span class="unit">석</span></div>
+        <div><div class="lab">회의실</div><span class="num" id="mtCnt">-</span><span class="unit">개</span></div>
+        <div class="muted" id="m2">-</div>
+      </div>
+      <div class="bar" id="bar"></div>
+      <div class="legend" id="legend"></div>
+      <div id="seatAlert"></div>
+      <div id="roomRef" style="margin-top:16px"></div>
+    </div>
+
+    <div class="card">
+      <h2>② 비슷한 평수의 우리 현장 <small>누르면 홈페이지에서 사진과 자세한 내용을 볼 수 있어요</small></h2>
+      <div class="sites" id="sites"></div>
+      <p class="note">평수는 홈페이지 WORKS에 적힌 면적입니다. 공사 기간은 그 현장의 실제 공정표에서 착공일부터 준공일까지 센 날짜(주말·명절 포함)입니다.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>③ 공사는 얼마나 걸릴까?</h2>
+        <div class="big" style="margin-bottom:6px">
+          <div><div class="lab">비슷한 평수 현장은 보통</div><span class="num" id="durMed">-</span><span class="unit">일</span></div>
+          <div class="muted" id="durRange"></div>
+        </div>
+        <table class="tb" id="bucketTb"></table>
+        <p class="note" id="durNote"></p>
+      </div>
+      <div class="card">
+        <h2>④ 입주일에 맞추려면</h2>
+        <ul class="tl" id="timeline"></ul>
+        <div id="schedAlert"></div>
+        <div class="note" style="margin-top:12px;line-height:1.6">
+          <b style="color:#111">공사 기간은 현장 상황에 따라 늘거나 줄 수 있어요</b><br>
+          · <b>늘어나는 경우</b> — 건물에서 야간·주말에만 공사를 허락할 때, 철거할 것이 많을 때, 소방·전기·냉난방 설비를 옮길 때, 제작 가구나 자재가 늦게 들어올 때, 공사 중에 설계가 바뀔 때<br>
+          · <b>줄어드는 경우</b> — 지금 있는 천장·바닥·조명을 그대로 쓸 때, 공사 범위가 작을 때, 평일 낮에 자유롭게 공사할 수 있을 때<br>
+          설계 기간은 스페이스베이스 공사 순서(1차 시안 약 7~10일, 2차 시안 약 7~10일) 기준이고, 정확한 일정은 2차 시안 때 공사 일정표로 드립니다.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="bldCard">
+     <details id="bldBox">
+      <summary><h2>⑤ 빌딩에 미리 물어볼 것 <small>(선택) 눌러서 펼치기 — 준비하실 때 챙길 것 10가지</small></h2></summary>
+      <p class="muted" style="margin-top:4px">준비하실 때 챙기세요. 미리 알면 일정과 견적이 더 정확해져요. 아는 것만 눌러서 적어 주세요.<br><b style="color:#111;display:inline-block;margin-top:2px">모르는 건 비워 두셔도 스페이스베이스가 설계·견적 기간에 관리사무소에 직접 확인해 드려요.</b></p>
+      <ul class="check" id="checklist"></ul>
+     </details>
+    </div>
+    <div class="card" id="ask">
+      <h2>⑥ 견적 상담 받기 <small>연락드릴 곳만 적으면 돼요. 나머지는 아는 것만</small></h2>
+      <div class="grid2" style="gap:0 16px;margin:0">
+        <div class="row" style="border:0"><input type="text" id="company" placeholder="회사 이름 (선택)"></div>
+        <div class="row" style="border:0"><input type="text" id="addr" placeholder="들어갈 건물·주소 (선택)"></div>
+        <div class="row" style="border:0;padding-top:0"><input type="text" id="person" placeholder="담당자 이름·직함 (예: 홍길동 / 관리팀 과장)"></div>
+        <div class="row" style="border:0;padding-top:0"><input type="tel" id="phone" inputmode="tel" placeholder="담당자 전화번호"></div>
+        <div class="row" style="border:0;padding-top:0"><input type="email" id="email" inputmode="email" placeholder="담당자 이메일 (선택)"></div>
+      </div>
+      <p class="muted" style="margin:8px 0 6px">담당자와 전화번호는 보내실 때만 필요해요. 아래는 홈페이지 견적 요청서 항목이에요. <b style="color:#111">아는 것만 적어 주세요.</b> 적을수록 견적이 정확해져요.</p>
+      <div id="rfpFields" class="rfwrap"></div>
+    </div>
+    <div class="card cta">
+      <h2>정리 글 확인하고 보내기</h2>
+      <p style="margin-top:-4px;opacity:.85;font-size:14px">스페이스베이스 견적 요청서 항목에 맞춰 정리했어요. 복사해서 붙여 넣으면 처음부터 다시 설명하지 않아도 됩니다.</p>
+      <textarea id="summary" readonly></textarea>
+      <pre id="printSum"></pre>
+      <div class="btns">
+        <button class="btn white" id="copyBtn">내용 복사</button>
+        <a class="btn white" href="https://www.spacebase.co.kr/ko/contact/rfp" target="_blank" rel="noopener">견적 요청서 쓰러 가기 →</a>
+        <button class="btn line" id="printBtn">결과 인쇄 · PDF 저장</button>
+        <button class="btn line" id="mailBtn">스페이스베이스에 메일로 보내기</button>
+        <span id="copied">복사했어요 ✓</span>
+      </div>
+    </div>
+
+    <div id="sendBox" role="dialog" aria-modal="true" aria-labelledby="sendTitle">
+      <div class="in">
+        <h3 id="sendTitle">스페이스베이스에 보낼까요?</h3>
+        <p id="sendDesc">위 정리 글을 <b>hello@spacebase.co.kr</b> 로 보냅니다. 누르면 쓰시는 메일 프로그램에 내용이 채워진 채로 열리고, 거기서 <b>보내기</b>를 눌러야 전송돼요.</p>
+        <div id="sendWho" style="margin:4px 0 10px">
+          <p style="color:#c0392b;margin-bottom:6px" id="sendNeed">연락드릴 담당자와 전화번호를 적어 주세요.</p>
+          <input type="text" id="person2" placeholder="담당자 이름·직함" style="margin-bottom:6px">
+          <input type="tel" id="phone2" inputmode="tel" placeholder="담당자 전화번호" style="width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-size:15px;font-family:inherit">
+        </div>
+        <p class="muted" id="sendPdfTip">방금 저장한 PDF는 메일에 직접 첨부해 주세요. 평면도·공사관리지침서도 같이 붙이면 더 빨리 답드릴 수 있어요.</p>
+        <label class="muted" id="sendAgreeRow" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;cursor:pointer"><input type="checkbox" id="sendAgree" style="margin-top:3px"><span>상담 연락을 위해 담당자 이름·전화번호를 스페이스베이스에 보내는 데 동의합니다. (<a href="https://www.spacebase.co.kr/ko/privacy" target="_blank" rel="noopener">개인정보 처리방침</a>)</span></label>
+        <input type="text" id="sendHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+        <p id="sendStatus" style="display:none;font-weight:700"></p>
+        <div id="sendFallback" style="display:none;background:#f3f4ff;border-radius:10px;padding:12px;margin-bottom:10px;font-size:14px">
+          <div style="font-weight:700;margin-bottom:4px">✓ 결과 PDF를 내려받았어요 · 정리 글은 복사해 두었어요</div>
+          <div class="muted" style="margin-bottom:8px">쓰시는 메일을 골라 여세요. 받는 사람·제목·내용이 채워져 있어요. <b>내려받은 PDF만 첨부</b>해서 보내 주세요.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <a class="btn black" id="fbGmail" target="_blank" rel="noopener" style="padding:9px 12px;font-size:14px">Gmail로 쓰기</a>
+            <a class="btn black" href="https://mail.naver.com/v2/new" target="_blank" rel="noopener" style="padding:9px 12px;font-size:14px">네이버 메일로 쓰기</a>
+            <button class="btn gray" id="fbMailto" style="padding:9px 12px;font-size:14px">PC 메일 프로그램</button>
+            <button class="btn gray" id="fbPdf" style="padding:9px 12px;font-size:14px">PDF 다시 받기</button>
+          </div>
+          <div class="muted" style="margin-top:6px;font-size:12px">네이버 메일은 내용이 자동으로 안 채워져요. 받는 사람 hello@spacebase.co.kr, 내용은 붙여 넣기(Ctrl+V) 하세요.</div>
+        </div>
+        <div class="btns">
+          <button class="btn gray" id="sendNo">안 보낼래요</button>
+          <button class="btn black" id="sendYes">네, 보낼게요</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card faq" style="margin-top:24px">
+      <h2>자주 묻는 질문</h2>
+      <details><summary>사무실 인테리어 공사는 얼마나 걸리나요?</summary><p id="faqDur"></p></details>
+      <details><summary>임대 광고의 평수와 실제로 쓰는 평수가 왜 다른가요?</summary><p>임대 광고의 '계약면적'에는 복도·화장실·계단 같은 공용 공간이 들어 있습니다. 실제로 쓰는 '전용면적'은 보통 계약면적의 50~60%라, 위에서 '계약면적'을 고르면 약 55%로 바꿔 계산합니다.</p></details>
+      <details><summary>공간 구성은 어떻게 정해지나요?</summary><p>스페이스베이스가 실제로 공사한 사무실 19곳(48~428평)의 실 구성을 평수별로 정리한 기준으로 회의실·부스·대표실 수를 먼저 채우고, 남는 넓이에 업무석이 몇 자리 들어가는지 계산합니다. 실제 배치는 기둥, 창, 출입구 위치에 따라 달라지니 평면도를 보내 주시면 정확히 그려 드립니다.</p></details>
+      <details><summary>견적 요청할 때 무엇을 준비하면 되나요?</summary><p>들어갈 곳의 평면도(CAD 파일), 건물의 공사관리지침서, 회사 로고 파일, 지금 사무실 사진이 있으면 좋습니다. 위 정리 글과 함께 보내 주세요.</p></details>
+    </div>
+    <p class="note">※ 이 결과는 참고용 계산입니다. 기둥 위치, 창 방향, 건물 공사 규칙에 따라 실제 배치와 기간은 달라질 수 있어 현장을 보고 정확히 알려 드립니다.</p>
+  </section>
+</main>
+
+<div id="mbar"><span>자리 <b id="mseat">-</b>석 · 공사 보통 <b id="mdur">-</b>일</span><a href="#result">결과 보기 ↓</a></div>
+<script src="sites.js"></script>
+<script>
+/* ===== 기준값 (회사 기준으로 바꾸는 곳) — 금액은 넣지 않음 ===== */
+const RULE = {
+  design1: 10, design2: 10,  // 홈페이지 공사 순서: 1차 시안 약 7~10일, 2차 시안 약 7~10일 (늦어도 일정은 긴 쪽)
+  seat:   {tight:2.9, std:4.5, wide:5.5},      // 업무석 1자리 ㎡ (책상+의자+바로 옆 공간) — 12-15 우리 도면 좌석표 12곳으로 맞춤: 보통≈시제·슈프리마·리얼월드, 알뜰≈AB180·카본식스, 여유≈소니뮤직·오션블루
+  aisle:  {tight:0.18, std:0.30, wide:0.38},   // 통로·여유 비율
+  room:   {mtS:10, mtM:18, mtL:30, exec:15, booth:2, relax:10, guest:12, edu:45, store:7},
+  loungePerSeat: 0.8, loungeMin: 10,           // 라운지·탕비 ㎡
+  leaseToNet: 0.55,                            // 계약면적 → 전용면적
+  // 평수(전용)에 맞춰 자동으로 채우는 실 개수
+  // 우리 견적서 19곳(48~428평)의 실 이름 줄과 먹메김 면적을 세어서 정함 (12-15)
+  //  회의실 전체 ≈ 1 + 평/50 (큰 회의실은 200평부터 1개, 400평부터 2개), 나머지의 1/3은 중간 회의실
+  //  대표·임원실 50평부터 1, 100평부터 2 / 폰부스 80평부터 평/75 / 창고·서버 1~3 / 휴게실 150평부터 1
+  auto: p => { const all = Math.max(1, Math.round(1 + p/50)), L = (p>=200?1:0) + (p>=400?1:0), M = Math.floor((all-L)/3);
+    return { mtS: all-L-M, mtM: M, mtL: L,
+      exec: (p>=50?1:0) + (p>=100?1:0),
+      booth: p<80 ? 0 : Math.max(1, Math.round(p/75)),
+      relax: p>=150 ? 1 : 0,
+      guest: 0, edu: 0,
+      store: 1 + (p>=80?1:0) + (p>=150?1:0) }; },
+  similar: 8,                                   // 공사 기간 계산에 쓰는 비슷한 현장 수
+  buckets: [[0,60],[60,100],[100,150],[150,200],[200,300],[300,450],[450,1e9]]
+};
+const PY = 3.3058;
+const COLORS = {seat:'#111', mt:'#5b6cff', exec:'#8e5bd6', booth:'#00a3a3', relax:'#7fc8e8', guest:'#e0a100', edu:'#d9534f', store:'#999', extra:'#f08a3c', lounge:'#3fae6a', aisle:'#d8d8d8'};
+const NAMES  = {seat:'업무석', mt:'회의실', exec:'대표실·임원실', booth:'통화 부스', relax:'휴게실', guest:'접견실', edu:'교육실', store:'창고·서버실', extra:'추가한 공간', lounge:'라운지·탕비실', aisle:'통로·여유 공간'};
+// 공간 추가 — 바로 넣는 예시 (크기는 평)
+const CHIPS = [['리셉션·안내데스크',4],['화상회의실',4],['집중업무실',5],['수유실·휴게실',3],['프린터·OA실',2],['라이브러리',8],['스튜디오·촬영실',8],['샤워실',3],['락커룸',4],['실험실',15]];
+const EXTRA = [];
+function drawExtra(){
+  $('extraList').innerHTML = EXTRA.map((x,i)=>`<div class="row exrow"><span>${x.name.replace(/</g,'&lt;')}<small>1개 약 ${x.py}평</small></span><span class="stepper"><button type="button" data-i="${i}" data-d="-1">−</button><input type="number" value="${x.n}" data-i="${i}" min="1" max="50"><button type="button" data-i="${i}" data-d="1">+</button><button type="button" class="del" data-del="${i}">빼기</button></span></div>`).join('');
+  $('extraList').querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{ const x=EXTRA[b.dataset.i]; x.n=Math.max(1,Math.min(50,x.n+ +b.dataset.d)); drawExtra(); render(); });
+  $('extraList').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{ const x=EXTRA[inp.dataset.i]; x.n=Math.max(1,Math.min(50,Math.round(+inp.value||1))); drawExtra(); render(); });
+  $('extraList').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>{ EXTRA.splice(+b.dataset.del,1); drawExtra(); render(); });
+}
+function addExtra(name, py){ name=(name||'').trim(); py=+py; if(!name||!(py>0)) return false;
+  const same = EXTRA.find(x=>x.name===name && x.py===py); if (same) same.n++; else EXTRA.push({name, py:Math.round(py*10)/10, n:1});
+  drawExtra(); render(); return true; }
+const ROOMKEYS = ['mtS','mtM','mtL','exec','booth','relax','guest','edu','store'];
+const SITES = (window.SITES||[]);
+
+const S = {py:100, areaType:'net', feel:'std', staff:0, custom:false};
+Object.assign(S, RULE.auto(100));
+const LIMIT = {mtS:[0,30], mtM:[0,20], mtL:[0,10], exec:[0,20], booth:[0,40], relax:[0,10], guest:[0,10], edu:[0,5], store:[0,10], staff:[0,2000]};
+
+const $ = id => document.getElementById(id);
+function netPy(){ return S.areaType==='lease' ? S.py*RULE.leaseToNet : S.py; }
+
+// 숫자 입력 + / - 버튼
+const setters = {};
+document.querySelectorAll('.stepper').forEach(el=>{
+  const k = el.dataset.for;
+  el.innerHTML = `<button type="button" aria-label="줄이기">−</button><input type="number" inputmode="numeric" min="${LIMIT[k][0]}" max="${LIMIT[k][1]}" value="${S[k]}" id="in_${k}"><button type="button" aria-label="늘리기">+</button>`;
+  const [minus, input, plus] = el.children;
+  const set = (v, byUser=true) => { v = Math.max(LIMIT[k][0], Math.min(LIMIT[k][1], Math.round(+v || 0))); S[k] = v; input.value = v;
+    if (byUser && ROOMKEYS.includes(k)) S.custom = true;
+    if (byUser) render(); };
+  setters[k] = set;
+  minus.onclick = e => { e.preventDefault(); set(S[k]-1); };
+  plus.onclick  = e => { e.preventDefault(); set(S[k]+1); };
+  input.oninput = () => { if (input.value!=='') set(input.value); };
+  input.onblur  = () => set(input.value);
+});
+// 고르기 버튼
+document.querySelectorAll('.seg').forEach(seg=>{
+  const k = seg.dataset.name;
+  const mark = () => seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===S[k]));
+  seg.querySelectorAll('button').forEach(b=> b.onclick = e => { e.preventDefault(); S[k] = b.dataset.v; mark(); if(k==='areaType'&&!S.custom) fillAuto(); render(); });
+  mark();
+});
+function fillAuto(){ const a = RULE.auto(netPy()); for (const k of ROOMKEYS) setters[k](a[k], false); S.custom = false; }
+function setPy(v, from){ v = Math.max(10, Math.min(3000, Math.round((+v||0)*10)/10)); S.py = v;
+  if (from!=='in') $('pyIn').value = v; if (from!=='range') $('pyRange').value = Math.min(800, v);
+  if (!S.custom) fillAuto(); render(); }
+$('pyIn').oninput = () => { if ($('pyIn').value!=='') setPy($('pyIn').value,'in'); };
+$('pyIn').onblur = () => setPy($('pyIn').value);
+$('pyRange').oninput = () => setPy($('pyRange').value,'range');
+$('autoBtn').onclick = () => { fillAuto(); render(); };
+$('chips').innerHTML = CHIPS.map(([n,p])=>`<button type="button" data-n="${n}" data-p="${p}">+ ${n}</button>`).join('');
+$('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>addExtra(b.dataset.n, b.dataset.p));
+$('exAdd').onclick = () => { if (addExtra($('exName').value, $('exSize').value)) { $('exName').value=''; $('exSize').value=''; } else { $('exName').focus(); } };
+$('exSize').onkeydown = $('exName').onkeydown = e => { if (e.key==='Enter') $('exAdd').click(); };
+// 기본 입주일: 오늘부터 4달 뒤
+const d0 = new Date(); d0.setMonth(d0.getMonth()+4);
+$('moveIn').value = ymd(d0);
+$('moveIn').oninput = render;
+['lounge','company','addr','person','phone','email'].forEach(id => $(id)[id==='lounge'?'onchange':'oninput'] = render);
+
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function kdate(d){ return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`; }
+function addD(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function r1(x){ return Math.round(x*10)/10; }
+function wk(days){ return Math.round(days/7*2)/2; }
+function median(a){ const s=[...a].sort((x,y)=>x-y); const m=s.length>>1; return s.length%2? s[m] : Math.round((s[m-1]+s[m])/2); }
+
+function calc(){
+  const total = netPy()*PY;                                  // 전용 ㎡
+  const R = RULE.room, lounge = $('lounge').checked;
+  const usable = total/(1+RULE.aisle[S.feel]);
+  const rooms = {mt:S.mtS*R.mtS + S.mtM*R.mtM + S.mtL*R.mtL, exec:S.exec*R.exec, booth:S.booth*R.booth, relax:S.relax*R.relax, guest:S.guest*R.guest, edu:S.edu*R.edu, store:S.store*R.store};
+  rooms.extra = EXTRA.reduce((a,x)=>a + x.py*PY*x.n, 0);
+  const roomSum = Object.values(rooms).reduce((a,b)=>a+b,0);
+  const left = usable - roomSum;
+  let seats = 0, loungeM2 = 0;
+  if (left > 0) {
+    if (!lounge) seats = Math.floor(left/RULE.seat[S.feel]);
+    else { seats = Math.floor(left/(RULE.seat[S.feel]+RULE.loungePerSeat));
+      if (seats*RULE.loungePerSeat < RULE.loungeMin) seats = Math.max(0, Math.floor((left-RULE.loungeMin)/RULE.seat[S.feel]));
+      loungeM2 = Math.max(RULE.loungeMin, seats*RULE.loungePerSeat); }
+  }
+  const parts = {seat: seats*RULE.seat[S.feel], ...rooms, lounge: loungeM2};
+  const used = Object.values(parts).reduce((a,b)=>a+b,0);
+  parts.aisle = Math.max(0, total-used);
+  return {seats, parts, total, over: left<=0 || used>total+0.01, roomSum};
+}
+// 직원 수에 필요한 전용 평수 (지금 고른 실 구성 그대로)
+function needPy(staff){
+  const c = calc(); const lounge = $('lounge').checked ? Math.max(RULE.loungeMin, staff*RULE.loungePerSeat) : 0;
+  return (staff*RULE.seat[S.feel] + c.roomSum + lounge)*(1+RULE.aisle[S.feel])/PY;
+}
+
+function similarSites(p){
+  return SITES.map(s=>({...s, gap:Math.abs(Math.log(s.py/p))})).sort((a,b)=>a.gap-b.gap);
+}
+
+function render(){
+  const p = netPy(), c = calc();
+  $('netNote').innerHTML = S.areaType==='lease' ? `→ 전용면적 약 <b>${Math.round(p)}평</b>으로 계산해요 (계약면적의 약 55%, 건물마다 50~60%)` : `임대 광고에 적힌 평수라면 '계약면적'을 눌러 주세요.`;
+  const a = RULE.auto(p);
+  $('autoMsg').textContent = S.custom ? '직접 고친 구성이에요' : `${Math.round(p)}평에 맞춰 채웠어요`;
+  $('autoBox').classList.toggle('custom', S.custom);
+  $('autoBtn').style.display = S.custom ? '' : 'none';
+
+  // ① 공간
+  const mtCnt = S.mtS+S.mtM+S.mtL;
+  $('roomSum').textContent = [`회의실 ${mtCnt}`, S.exec&&`대표·임원실 ${S.exec}`, S.booth&&`폰부스 ${S.booth}`, S.relax&&`휴게실 ${S.relax}`, S.guest&&`접견실 ${S.guest}`, S.edu&&`교육실 ${S.edu}`, S.store&&`창고 ${S.store}`, $('lounge').checked&&'라운지', ...EXTRA.map(x=>`${x.name} ${x.n}`)].filter(Boolean).join(' · ') + (S.custom?' (직접 고침)':'');
+  $('seats').textContent = c.seats; $('mseat').textContent = c.seats; $('mtCnt').textContent = mtCnt;
+  $('m2').innerHTML = `전용 약 ${Math.round(p)}평 (${Math.round(c.total)}㎡)<br>1자리당 약 ${c.seats?r1(p/c.seats):'-'}평`;
+  const bar = $('bar'), lg = $('legend'); bar.innerHTML=''; lg.innerHTML='';
+  for (const [k,v] of Object.entries(c.parts)) { if (v<=0.01) continue;
+    bar.insertAdjacentHTML('beforeend', `<div title="${NAMES[k]} ${r1(v/PY)}평" style="width:${v/Math.max(c.total,1)*100}%;background:${COLORS[k]}"></div>`);
+    lg.insertAdjacentHTML('beforeend', `<div><span class="dot" style="background:${COLORS[k]}"></span>${NAMES[k]}<b>${r1(v/PY)}평</b></div>`);
+  }
+  let sa = '';
+  if (c.over) sa = `<div class="alert warn">⚠ 고른 방들만으로 ${Math.round(p)}평이 꽉 차요. 방 수를 줄이거나 평수를 늘려 주세요.</div>`;
+  else if (S.staff>0) {
+    if (c.seats >= S.staff) sa = `<div class="alert ok">✓ ${S.staff}명이 앉고도 <b>${c.seats-S.staff}자리</b>가 남아요.</div>`;
+    else { const np = Math.ceil(needPy(S.staff)); const npL = S.areaType==='lease' ? `계약면적 약 ${Math.ceil(np/RULE.leaseToNet)}평(전용 ${np}평)` : `전용 약 ${np}평`;
+      sa = `<div class="alert warn">⚠ ${S.staff}명에게 <b>${S.staff-c.seats}자리</b>가 모자라요. 지금 구성이면 ${npL}이 필요해요. 방을 줄이거나 '알뜰하게'를 눌러 보세요.</div>`; }
+  }
+  $('seatAlert').innerHTML = sa;
+  // 비슷한 평수 우리 현장의 실 구성 (견적서 기준, 이름은 안 보임)
+  const RS = (window.ROOMSETS||[]).map(r=>({r, gap:Math.abs(Math.log(r[0]/p))})).sort((a,b)=>a.gap-b.gap).slice(0,3).sort((a,b)=>a.r[0]-b.r[0]);
+  if (RS.length) $('roomRef').innerHTML = `<div class="muted" style="margin-bottom:4px">참고: 비슷한 평수 우리 현장의 실제 실 구성 (견적서 기준)</div><table class="tb"><tr><th>평수</th><th>회의실</th><th>임원실</th><th>부스</th><th>휴게</th><th>창고</th></tr>` +
+    RS.map(({r})=>`<tr><td>${r[0]}평</td><td>${r[1]+r[2]}${r[1]?` (큰 ${r[1]})`:''}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join('') + `<tr class="hit"><td>지금<br>${Math.round(p)}평</td><td>${mtCnt}${S.mtL?` (큰 ${S.mtL})`:''}</td><td>${S.exec}</td><td>${S.booth}</td><td>${S.relax}</td><td>${S.store}</td></tr></table>`;
+  $('staffTip').innerHTML = S.staff>0 ? '' : '넣으면 자리가 넉넉한지 알려 드려요.';
+
+  // ② 비슷한 현장
+  const sim = similarSites(p);
+  $('sites').innerHTML = sim.slice(0,6).map(s=>{
+    const url = 'https://www.spacebase.co.kr/ko/works/'+encodeURIComponent(s.id);
+    const img = 'https://www.spacebase.co.kr/api/media/file/'+s.img;
+    const dd = s.d ? `<span class="days">공사 ${s.d}일 · 약 ${wk(s.d)}주</span>` : `<span class="days no">공정표 없음</span>`;
+    return `<a class="site" href="${url}" target="_blank" rel="noopener"><div class="ph" style="background-image:url('${img}')"></div><div class="tx"><b>${s.n}</b>${s.py}평 · ${s.y.replace('.','년 ')}월 · ${s.loc}<br>${dd}${s.note?`<span class="nt">${s.note}</span>`:''}</div></a>`;
+  }).join('');
+
+  // ③ 공사 기간
+  const near = sim.filter(s=>s.s).slice(0, RULE.similar);
+  const ds = near.map(s=>s.d), med = median(ds), mn = Math.min(...ds), mx = Math.max(...ds);
+  $('durMed').textContent = med; $('mdur').textContent = med;
+  $('durRange').innerHTML = `약 ${wk(med)}주<br>짧게 ${mn}일 ~ 길게 ${mx}일<br>(${Math.round(Math.min(...near.map(s=>s.py)))}~${Math.round(Math.max(...near.map(s=>s.py)))}평 현장 ${near.length}곳)`;
+  const used = SITES.filter(s=>s.s), gMax = Math.max(...used.map(s=>s.d));
+  let rows = '<tr><th>평수(전용)</th><th>현장</th><th>보통</th><th>범위</th><th></th></tr>';
+  for (const [lo,hi] of RULE.buckets) { const g = used.filter(s=>s.py>=lo && s.py<hi).map(s=>s.d); if (!g.length) continue;
+    const m = median(g), a1=Math.min(...g), a2=Math.max(...g), hit = p>=lo && p<hi;
+    rows += `<tr class="${hit?'hit':''}"><td>${hi>1e8?lo+'평 이상':lo+'~'+hi+'평'}</td><td>${g.length}곳</td><td>${m}일</td><td>${a1}~${a2}일</td><td><div class="rng"><i style="left:${a1/gMax*100}%;width:${(a2-a1)/gMax*100}%"></i><em style="left:${m/gMax*100}%"></em></div></td></tr>`; }
+  $('bucketTb').innerHTML = rows;
+  $('durNote').textContent = `스페이스베이스가 공사한 사무실 ${used.length}곳의 실제 공정표 기준입니다 (주말·명절 포함, 착공~준공). 건물 공사 시간 규칙, 철거 범위, 가구 납기에 따라 달라집니다.`;
+  $('faqDur').textContent = `저희가 공사한 사무실 ${used.length}곳의 공정표를 보면, 100평 미만은 보통 5주 안팎, 100~300평은 6~7주, 300평이 넘으면 7주 이상 걸렸습니다(주말 포함). 공사 전에는 1차 시안 약 7~10일, 2차 시안(시공 도면·견적서·공사 일정표) 약 7~10일이 걸립니다. 현장 상황에 따라 늘거나 줄 수 있어, 계약할 때 확정된 공사 일정표를 드립니다.`;
+
+  // ④ 일정
+  const mi = new Date($('moveIn').value+'T00:00:00'); const valid = !isNaN(mi);
+  const today = new Date(); today.setHours(0,0,0,0);
+  let steps = [], alertHtml = '';
+  if (valid) {
+    // 설계 기간: 홈페이지 공사 순서(1차 시안 약 7~10일, 2차 시안 약 7~10일) — 늦어도 일정은 긴 쪽(10일)으로
+    const startMed = addD(mi, -med), startMax = addD(mi, -mx);
+    const d2 = addD(startMed, -RULE.design2), d1 = addD(d2, -RULE.design1);
+    steps = [
+      ['soft', null, '문의 · 사전 체크리스트 · 1차 현장 미팅', '메일이나 전화로 문의하시면 체크리스트를 보내 드리고, 들어갈 현장에서 만나요'],
+      ['', d1, '늦어도 이때 1차 시안 시작 <small class="w">약 7~10일</small>', '현장 조건을 보고 평면도·이미지 시안과 예상 견적을 드려요'],
+      ['', d2, '가계약 → 2차 시안 <small class="w">약 7~10일</small>', '수정 사항 반영, 시공 도면, 마감재·가구 시안, 견적서·공사 일정표·계약서까지. 이 사이에 건물 공사 신고도 마쳐요'],
+      ['', startMed, '본계약 · 늦어도 이때 공사 시작', `비슷한 현장 보통 공사 기간 ${med}일 기준. 여유 있게 하려면 ${kdate(startMax)}에 시작 (가장 길었던 ${mx}일 기준)`],
+      ['', addD(mi,-1), '공사 끝 · 준공 청소', '준공 검사 때 나온 내용은 일주일 안에 처리해요'],
+      ['', mi, '입주', '🎉']
+    ];
+    if (startMed < today) alertHtml = `<div class="alert warn">⚠ 보통 공사 기간으로도 약 ${Math.ceil((today-startMed)/864e5)}일이 모자라요. 입주일을 늦추거나, 공사 범위·순서를 조정하는 방법을 상담해 보세요.</div>`;
+    else if (d1 < today) alertHtml = `<div class="alert warn">⚠ 공사 시작까지 ${Math.floor((startMed-today)/864e5)}일 남아 설계 기간(약 2~3주)이 빠듯해요. 바로 상담을 시작하시는 게 좋아요.</div>`;
+    else alertHtml = `<div class="alert ok">✓ 늦어도 ${kdate(d1)}까지 상담을 시작하면 설계부터 입주까지 맞출 수 있어요. 오늘부터 ${Math.floor((d1-today)/864e5)}일 남았어요.</div>`;
+  }
+  $('timeline').innerHTML = valid ? steps.map(([cl,d,a,w])=>`<li class="${cl}"><div class="d">${d?kdate(d):'지금'}</div><div>${a}</div><div class="w">${w}</div></li>`).join('') : '<li><div class="d">입주하고 싶은 날을 골라 주세요</div></li>';
+  $('schedAlert').innerHTML = alertHtml;
+
+  // ⑥ 요약 (우리 RFP 항목 순서)
+  const co = $('company').value.trim(), ad = $('addr').value.trim();
+  const mtTxt = [S.mtS&&`4인 ${S.mtS}개`, S.mtM&&`8인 ${S.mtM}개`, S.mtL&&`12인 이상 ${S.mtL}개`].filter(Boolean).join(', ');
+  const etc = [S.exec&&`대표실·임원실 ${S.exec}`, S.booth&&`폰부스 ${S.booth}`, S.guest&&`접견실 ${S.guest}`, S.edu&&`교육실 ${S.edu}`, S.store&&`창고·서버실 ${S.store}`, $('lounge').checked&&'라운지·탕비실', ...EXTRA.map(x=>`${x.name} ${x.n}(1개 약 ${x.py}평)`)].filter(Boolean).join(', ');
+  const bld = [...document.querySelectorAll('#checklist li.open')].map(li => {
+    const v = li.querySelector('textarea').value.trim().replace(/\s*\n\s*/g,' / ');
+    return v ? ` - ${li.dataset.q}: ${v}` : '';
+  }).filter(Boolean);
+  // 적은 것만 줄로 (빈 칸은 빼기)
+  const L = (t,v) => v ? `\n - ${t}: ${v}` : '';
+  const sec = (n,t,body) => body ? `\n${n}. ${t}${body}` : '';
+  const files = rfFiles().map(x=>x.f.name);
+  const em = ($('email')||{value:''}).value.trim();
+  let n = 0; const N = () => ++n;
+  $('summary').value =
+`[사무실 준비 도우미로 정리한 견적 요청]
+${N()}. 의뢰자 정보
+ - 공간 용도: 오피스${L('공사 범위',rv('projectType'))}
+ - 회사: ${co||'(적어 주세요)'}
+ - 담당자: ${$('person').value.trim()||'(적어 주세요)'}
+ - 전화번호: ${$('phone').value.trim()||'(적어 주세요)'}${L('이메일',em)}${L('지금 사무실 주소',rv('currentSiteAddress'))}
+ - 이전할 주소: ${ad||'(적어 주세요)'}${L('층',rv('floor'))}
+${N()}. 면적
+ - ${S.areaType==='lease'?`계약면적 ${S.py}평 (전용 약 ${Math.round(p)}평으로 계산)`:`전용면적 ${S.py}평`}
+${N()}. 일정
+ - 입주 희망일: ${valid?kdate(mi):'(적어 주세요)'}
+ - 착공 희망: ${valid?kdate(addD(mi,-med))+' 무렵':'-'} (비슷한 평수 공사 보통 ${med}일 기준)${L('시안서 제출일',rv('draftDueDate'))}${L('현장 실사 가능 일정',rv('siteVisitDate'))}`
++ sec(N(),'예산', L('예산 구간',rv('budgetRange'))+L('예산',rv('budgetDetail'))+L('견적에 넣을 것',rv('estimateScope')))
++ `
+${N()}. 실 구성
+ - 회의실 총 ${mtCnt}개${mtTxt?` (${mtTxt})`:''}
+ - 그 밖의 실: ${etc||'없음'}
+${N()}. 업무 공간
+ - 필요 좌석 수: ${S.staff>0?S.staff+'석':'(적어 주세요)'} (이 구성으로 약 ${c.seats}석 배치 가능)
+ - 공간 느낌: ${{tight:'알뜰하게',std:'보통',wide:'여유 있게'}[S.feel]}${L('책상 크기',rv('deskSize'))}${L('책상 파티션',rv('deskPartition'))}${L('묶을 인원(조직도)',rv('grouping'))}${L('상석',rv('headSeat'))}`
++ sec(N(),'회의실·네트워크', L('회의실 장비',rv('meetingRoomAV'))+L('판서 공간',rv('whiteboard'))+L('서버실 온도 유지·UPS',rv('serverRoomPower'))+L('책상당 LAN',rv('lanPerDesk'))+L('네트워크·통신',rv('networkNotes')))
++ sec(N(),'카페테리아·재사용', L('카페테리아 수용 인원',rv('cafeteriaCapacity'))+L('전체 회의',rv('cafeteriaAllHands'))+L('큰 모니터',rv('cafeteriaMonitor'))+L('다시 쓸 가구',rv('reuseFurniture'))+L('다시 쓸 전자기기',rv('reuseElectronics')))
++ `
+${N()}. 빌딩에서 확인한 것
+${bld.length ? bld.join('\n')+'\n - 나머지는 스페이스베이스가 설계·견적 기간에 확인' : ' - 아직 확인 전 (스페이스베이스가 설계·견적 기간에 확인)'}`
++ sec(N(),'그 밖에', L('원하는 분위기·참고',rv('designDirection'))+L('알게 된 경로',rv('referralSource'))+L('전하실 말',rv('message')))
++ `
+${N()}. 첨부
+${files.length ? ' - 함께 보냄: '+files.join(', ') : ' - 평면도 CAD 파일, 건물 공사관리지침서, 로고 파일, 지금 사무실 사진이 있으면 함께 보내 주세요'}`;
+  // 빈 묶음으로 건너뛴 번호를 다시 매김
+  let k = 0; $('summary').value = $('summary').value.replace(/^\d+\. /gm, () => `${++k}. `);
+}
+
+// 홈페이지 견적 요청서(spacebase.co.kr/ko/contact/rfp) 항목 — 도우미에 없는 것만
+// [묶음, 이름, 제목, 종류, 선택지 또는 예시]
+const RF = [
+ ['의뢰자 정보','projectType','공사 범위','one',['신규 입주','리모델링','이전','확장']],
+ ['의뢰자 정보','currentSiteAddress','지금 사무실 주소','text','예: 서울시 강남구 테헤란로 123 ABC빌딩 10층'],
+ ['의뢰자 정보','floor','들어갈 층','text','예: 5층'],
+ ['일정','draftDueDate','시안서 제출일 (PT 일정 포함)','text','예: 8월 20일 / PT 8월 28일 오후 3시'],
+ ['일정','siteVisitDate','현장 실사 가능 일정','text','예: 7월 15일~31일 평일 오전'],
+ ['예산','budgetRange','예산 구간','one',['~5천만원','5천만~1억원','1억~3억원','3억~5억원','5억원 이상','미정']],
+ ['예산','budgetDetail','예산 직접 입력','text','예: 3.5억~4억'],
+ ['예산','estimateScope','견적에 넣을 것','many',['철거','사무가구','디자인성 기성가구','전자기기','통신','블라인드','기타']],
+ ['업무 공간','deskSize','책상 크기','text','예: 1600×700'],
+ ['업무 공간','deskPartition','책상 파티션','text','예: 정면·측면 모두'],
+ ['업무 공간','grouping','몇 명씩 묶을지 (조직도)','text','예: 팀별 6~8명'],
+ ['업무 공간','headSeat','상석','text','예: 2개'],
+ ['회의실·네트워크','meetingRoomAV','회의실 화면·빔·화상회의 장비','text','예: 큰 회의실에 75인치 모니터·화상회의'],
+ ['회의실·네트워크','whiteboard','판서 공간','text','예: 모든 회의실 정면'],
+ ['회의실·네트워크','serverRoomPower','서버실 온도 유지·UPS','text','예: 항온항습기, UPS 필요'],
+ ['회의실·네트워크','lanPerDesk','책상당 LAN 개수','text','예: 2개'],
+ ['회의실·네트워크','networkNotes','네트워크·통신 그 밖에','area','예: 무선 AP 층 전체'],
+ ['카페테리아·재사용','cafeteriaCapacity','카페테리아 수용 인원','text','예: 40명'],
+ ['카페테리아·재사용','cafeteriaAllHands','카페테리아에서 전체 회의','one',['예','아니오']],
+ ['카페테리아·재사용','cafeteriaMonitor','큰 모니터 필요','one',['예','아니오']],
+ ['카페테리아·재사용','reuseFurniture','다시 쓸 가구','area','예: 회의 테이블 2개, 의자 30개'],
+ ['카페테리아·재사용','reuseElectronics','다시 쓸 전자기기','area','예: 모니터 10대, 프린터 1대'],
+ ['첨부 파일','floorPlan','평면도·CAD 파일','file',''],
+ ['첨부 파일','constructionGuide','건물 공사관리지침서','file',''],
+ ['첨부 파일','logoFile','로고 파일','file',''],
+ ['첨부 파일','attachments','지금 사무실 사진·참고 이미지 (여러 개)','files',''],
+ ['그 밖에','designDirection','원하는 분위기·참고','area','예: 밝은 우드톤, 카페 같은 라운지'],
+ ['그 밖에','referralSource','어떻게 알게 되셨나요','text','예: 검색, 지인 소개'],
+ ['그 밖에','message','더 전하실 말','area','']
+];
+(() => {
+  let g = '', h = '';
+  RF.forEach(([grp,k,t,type,o]) => {
+    if (grp !== g) { h += `<div class="rg">${grp}</div>`; g = grp; }
+    h += `<div class="rf" data-k="${k}"><label class="t" for="rf_${k}">${t}</label>`;
+    if (type==='text') h += `<input type="text" id="rf_${k}" placeholder="${o}">`;
+    else if (type==='area') h += `<textarea id="rf_${k}" rows="2" placeholder="${o}"></textarea>`;
+    else if (type==='one'||type==='many') h += `<div class="opts">${o.map(v=>`<label><input type="${type==='one'?'radio':'checkbox'}" name="rf_${k}" value="${v}">${v}</label>`).join('')}</div>`;
+    else h += `<input type="file" id="rf_${k}" ${type==='files'?'multiple accept="image/*,application/pdf"':''}>`;
+    h += `</div>`;
+  });
+  h += `<p class="fnote">첨부 파일은 보내기로 보낼 때 함께 가요 (모두 합쳐 20MB까지).</p>`;
+  const box = $('rfpFields'); box.innerHTML = h;
+  box.addEventListener('input', render); box.addEventListener('change', render);
+  // 라디오는 다시 누르면 선택 풀기
+  box.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('click', () => { if (r.dataset.was==='1') { r.checked=false; r.dataset.was=''; render(); } else { box.querySelectorAll(`input[name="${r.name}"]`).forEach(x=>x.dataset.was=''); r.dataset.was='1'; } }));
+})();function rv(k){ // 견적 요청서 칸 값 읽기
+  const el = document.getElementById('rf_'+k);
+  if (el && el.type==='file') return [...el.files].map(f=>f.name).join(', ');
+  if (el) return el.value.trim().replace(/\s*\n\s*/g,' / ');
+  return [...document.querySelectorAll(`input[name="rf_${k}"]:checked`)].map(x=>x.value).join(', ');
+}
+function rfFiles(){ return [...document.querySelectorAll('#rfpFields input[type=file]')].flatMap(i=>[...i.files].map(f=>({f, k:i.id.slice(3)}))); }
+
+// 빌딩 질문 목록
+const Q = [
+ ['공사할 수 있는 시간','평일 낮 / 야간 / 주말 중 언제 되는지. 야간만 되면 공사 기간이 길어져요','예: 평일 낮 가능, 주말은 안 됨'],
+ ['소음 나는 공사 시간 제한','망치·드릴 작업이 가능한 시간대','예: 소음 작업은 저녁 7시 이후만'],
+ ['자재 옮기는 엘리베이터·주차','화물용 엘리베이터가 있는지, 하역 장소와 시간','예: 화물 엘리베이터 있음, 지하 2층 하역장'],
+ ['소방 설비 옮기는 절차','스프링클러·화재 감지기 위치를 바꿀 때 누가, 어떻게 신고하는지','예: 건물 지정 소방 업체가 있음'],
+ ['냉난방 방식','건물 중앙 냉난방인지, 층별·개별인지. 주말에도 켜지는지','예: 중앙 냉난방, 주말엔 꺼짐'],
+ ['전기 용량','서버·장비가 많으면 늘려야 하는지','예: 층당 ○○kW, 증설 가능'],
+ ['인터넷·전화 선 들어오는 곳','통신실 위치, 쓸 수 있는 통신사','예: 층마다 통신실 있음, KT·SK 가능'],
+ ['원상복구 조건','나갈 때 어디까지 원래대로 돌려놔야 하는지 (계약서에 꼭 적기)','예: 천장·바닥만 원래대로'],
+ ['공사 신고 서류·보증금','관리사무소에 낼 서류, 공사 보증금이 있는지, 공사관리지침서 받기','예: 보증금 있음, 지침서 받음'],
+ ['바닥·천장 상태','바닥 밑 배선 공간(액세스 플로어)이 있는지, 천장 높이','예: 액세스 플로어 있음, 천장 2.7m']
+];
+$('checklist').innerHTML = Q.map(([a,b,ph],i)=>`<li data-q="${a}"><label><input type="checkbox"><span>${i+1}. ${a}<small>${b}</small></span></label><div class="ans"><textarea rows="2" placeholder="${ph}" aria-label="${a} 확인한 내용"></textarea></div></li>`).join('');
+$('checklist').querySelectorAll('li').forEach(li => {
+  const cb = li.querySelector('input'), ta = li.querySelector('textarea');
+  cb.onchange = () => { li.classList.toggle('open', cb.checked); if (cb.checked) ta.focus(); render(); };
+  ta.oninput = render;
+});
+
+$('copyBtn').onclick = async () => {
+  const ta = $('summary');
+  try { await navigator.clipboard.writeText(ta.value); } catch(e){ ta.select(); document.execCommand('copy'); }
+  const m = $('copied'); m.style.display='inline'; setTimeout(()=>m.style.display='none',2000);
+};
+
+// 인쇄·PDF 저장 → 끝나면 우리 메일로 보낼지 묻기
+const MAILTO = 'hello@spacebase.co.kr';
+// ▼ 구글 앱스 스크립트 웹 앱 주소를 넣으면 '결과 PDF'가 자동으로 hello@ 로 갑니다. 비워 두면 예전처럼 메일 프로그램이 열려요.
+const SEND_URL = '';
+const sendUrl = () => window.__SEND_URL || SEND_URL;   // __SEND_URL은 시험용
+const LIBS = ['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+              'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+function loadJs(src){ return new Promise((ok,no)=>{ if (document.querySelector(`script[src="${src}"]`)) return ok(); const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('load '+src)); document.head.appendChild(s); }); }
+function fillPrintParts(){
+  const d = new Date();
+  $('printHead').textContent = `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 작성 · 스페이스베이스 ${MAILTO} · 02-517-9728`;
+  $('printSum').textContent = $('summary').value;
+}
+// 결과 화면을 A4 PDF로 만들어 base64로 돌려줌 (인쇄 모양과 같게)
+async function makePdf(){
+  for (const s of LIBS) await loadJs(s);
+  fillPrintParts();
+  document.body.classList.add('pdfmode'); const y0 = scrollY; scrollTo(0,0);
+  try {
+    await new Promise(r=>setTimeout(r,150));
+    const parts = [document.querySelector('header'), ...document.querySelectorAll('#result > .card:not(.faq), #result > .grid2 > .card')];
+    const { jsPDF } = window.jspdf; const pdf = new jsPDF({unit:'mm', format:'a4'});
+    const W = 190, H = 277; let y = 10, first = true;
+    for (const el of parts) {
+      if (getComputedStyle(el).display === 'none') continue;
+      const cv = await html2canvas(el, {scale:1.6, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1000,
+        onclone: doc => { doc.body.classList.add('pdfmode'); doc.querySelectorAll('header, main').forEach(n=>{ n.style.width='860px'; n.style.maxWidth='860px'; }); }});
+      let h = cv.height * W / cv.width;
+      if (h > H) h = H;                                   // 한 장보다 긴 카드는 한 장에 맞춤
+      if (!first && y + h > 10 + H) { pdf.addPage(); y = 10; }
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.82), 'JPEG', 10, y, W, h); y += h + 4; first = false;
+    }
+    return pdf.output('datauristring').split(',')[1];
+  } finally { document.body.classList.remove('pdfmode'); scrollTo(0,y0); }
+}
+window.makePdf = makePdf;
+function openSend(afterPrint){
+  const auto = !!sendUrl();
+  $('sendDesc').innerHTML = auto
+    ? '위 정리 글과 <b>결과 PDF</b>를 <b>hello@spacebase.co.kr</b> 로 바로 보냅니다. 담당자가 확인하고 연락드려요.'
+    : '<b>hello@spacebase.co.kr</b> 로 보냅니다. 누르면 결과 PDF가 내려받아지고, 쓰시는 메일(Gmail·네이버 등)을 고르면 내용이 채워진 채로 열려요. PDF만 첨부해서 보내 주세요.';
+  $('sendPdfTip').textContent = auto
+    ? '평면도·공사관리지침서는 연락드릴 때 따로 받아 볼게요.'
+    : '평면도·공사관리지침서도 같이 붙이면 더 빨리 답드릴 수 있어요.';
+  $('sendAgreeRow').style.display = auto ? 'flex' : 'none';
+  $('sendStatus').style.display = 'none';
+  $('sendYes').disabled = false; $('sendYes').style.display = ''; $('sendNo').textContent = '안 보낼래요';
+  $('sendFallback').style.display = 'none';
+  $('sendYes').textContent = '네, 보낼게요';
+  $('person2').value = $('person').value; $('phone2').value = $('phone').value;
+  $('sendNeed').style.display = 'block';
+  $('sendNeed').textContent = '연락드릴 담당자와 전화번호를 확인해 주세요.';
+  $('sendBox').classList.add('on');
+  (!$('person2').value.trim() ? $('person2') : !$('phone2').value.trim() ? $('phone2') : $('sendYes')).focus();
+}
+// 창 안에서 고쳐도 왼쪽 칸·정리 글에 같이 반영
+[['person2','person'],['phone2','phone']].forEach(([a,b])=>$(a).addEventListener('input',()=>{ $(b).value=$(a).value; render(); }));
+window.goMail = url => { location.href = url; };
+function closeSend(){ $('sendBox').classList.remove('on'); }
+$('printBtn').onclick = () => {
+  fillPrintParts();
+  window.print();
+  setTimeout(()=>openSend(true), 300);
+};
+$('mailBtn').onclick = () => openSend(false);
+$('sendNo').onclick = closeSend;
+$('sendBox').onclick = e => { if (e.target.id==='sendBox') closeSend(); };
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeSend(); });
+$('sendYes').onclick = async () => {
+  const nm = $('person2').value.trim(), ph = $('phone2').value.trim();
+  if (!nm || ph.replace(/\D/g,'').length < 9) {
+    $('sendNeed').textContent = !nm ? '담당자 이름을 적어 주셔야 연락드릴 수 있어요.' : '전화번호를 다시 확인해 주세요 (숫자 9자리 이상).';
+    (!nm ? $('person2') : $('phone2')).focus();
+    return;
+  }
+  render();
+  const body = $('summary').value;
+  const co = $('company').value.trim();
+  const subj = `[사무실 준비 도우미] ${co?co+' ':''}${S.py}평 견적 상담 요청`;
+  const st = $('sendStatus');
+  if (sendUrl() && !window.__sendFailed) {
+    if (!$('sendAgree').checked) { $('sendNeed').style.display='block'; $('sendNeed').textContent = '보내려면 아래 동의 칸을 눌러 주세요.'; return; }
+    $('sendNeed').style.display = 'none';
+    $('sendYes').disabled = true; st.style.display = 'block'; st.style.color = '#111'; st.textContent = '결과 PDF를 만들어 보내는 중이에요… (10초쯤 걸려요)';
+    try {
+      const fl = rfFiles(), tot = fl.reduce((a,x)=>a+x.f.size,0);
+      if (tot > 20*1024*1024) throw new Error('files_too_big');
+      const files = await Promise.all(fl.map(x => new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok({name:x.f.name, type:x.f.type||'application/octet-stream', data:String(r.result).split(',')[1]}); r.onerror=no; r.readAsDataURL(x.f); })));
+      const pdf = await makePdf();
+      const res = await fetch(sendUrl(), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({ subject:subj, body, pdf, files, email:($('email').value||'').trim(), person:nm, phone:ph, company:co, py:S.py, hp:$('sendHp').value }) });
+      const r = await res.json().catch(()=>({ok:res.ok}));
+      if (!r.ok) throw new Error(r.why || 'fail');
+      st.style.color = '#1e7a4c'; st.textContent = '✓ 보냈어요. 담당자가 확인하고 연락드릴게요.';
+      $('sendYes').style.display = 'none'; $('sendNo').textContent = '닫기';
+      return;
+    } catch (err) {
+      console.warn('자동 전송 실패', err);
+      st.style.color = '#c0392b'; st.textContent = String(err.message)==='files_too_big' ? '첨부 파일이 모두 합쳐 20MB를 넘어요. 파일을 줄이거나 빼고 다시 눌러 주세요.' : '자동으로 보내지 못했어요. 아래 버튼을 누르면 메일 프로그램으로 보낼 수 있어요. (첨부 파일은 직접 붙여 주세요)';
+      if (String(err.message)==='files_too_big') { $('sendYes').disabled = false; return; }
+      $('sendYes').disabled = false; $('sendYes').textContent = '메일 프로그램으로 보내기';
+      window.__sendFailed = true;   // 다음 누름은 메일 프로그램으로
+      return;
+    }
+  }
+  // 자동 전송이 아직 없을 때: PDF 내려받기 + 정리 글 복사 + 메일 고르기
+  try { await navigator.clipboard.writeText(body); } catch(e){}
+  $('sendNeed').style.display = 'none';
+  $('sendYes').disabled = true; st.style.display = 'block'; st.style.color = '#111'; st.textContent = '결과 PDF를 만드는 중이에요…';
+  const fname = `스페이스베이스_사무실준비_${co ? co.replace(/[\\/:*?"<>|\s]+/g,'_')+'_' : ''}${S.py}평.pdf`;
+  try { const b64 = await makePdf(); window.__lastPdf = {b64, fname}; downloadPdf(); st.style.display = 'none'; }
+  catch (e) { console.warn(e); st.style.color = '#c0392b'; st.textContent = 'PDF를 만들지 못했어요. 위 \'결과 인쇄 · PDF 저장\'으로 저장해 주세요.'; }
+  $('fbGmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${MAILTO}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  $('fbMailto').onclick = () => window.goMail(`mailto:${MAILTO}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`);
+  $('sendFallback').style.display = 'block';
+  $('sendYes').style.display = 'none'; $('sendNo').textContent = '닫기';
+};
+function downloadPdf(){
+  const p = window.__lastPdf; if (!p) return;
+  const bin = atob(p.b64), u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u],{type:'application/pdf'})); a.download = p.fname;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$('fbPdf').onclick = downloadPdf;
+render();
+</script>
+</body>
+</html>
