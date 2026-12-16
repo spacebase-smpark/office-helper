@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 회사 사무실 취향 테스트 — 스페이스베이스</title>
+<meta name="description" content="스페이스베이스가 실제로 만든 사무실 사진 2장 중 더 끌리는 쪽을 10번 고르면, 우리 회사에 어울리는 사무실 유형과 비슷한 현장을 알려 드려요.">
+<meta property="og:title" content="우리 회사는 어떤 사무실이 어울릴까? — 사무실 취향 테스트">
+<meta property="og:description" content="실제 사무실 사진 10번 고르면 끝. 1분 걸려요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--ink:#111;--sub:#555;--line:#e6e6e6;--bg:#f6f6f4;--acc:#111}
+  *{box-sizing:border-box;min-width:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","맑은 고딕","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+  .brand{font-size:13px;font-weight:700;letter-spacing:.02em;color:#444}
+  h1{font-size:clamp(28px,7vw,44px);line-height:1.15;margin:10px 0 10px;letter-spacing:-.02em}
+  .lead{color:var(--sub);margin:0 0 18px;font-size:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 22px;border-radius:12px;border:0;background:#111;color:#fff;font-weight:700;font-size:17px;line-height:1.2;font-family:inherit;cursor:pointer;text-decoration:none}
+  .btn.ghost{background:#fff;color:#111;border:1px solid #ccc}
+  .btn.wide{width:100%}
+  .btn:focus-visible,.pick:focus-visible{outline:3px solid #5b6cff;outline-offset:2px}
+  [hidden]{display:none!important}
+
+  /* 시작 화면 */
+  .mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-radius:16px;overflow:hidden;margin:0 0 18px}
+  .mosaic div{aspect-ratio:4/3;background:#ddd center/cover no-repeat}
+  .mosaic div:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+  @media (min-width:700px){.mosaic{grid-template-rows:repeat(3,15vh)}.mosaic div{aspect-ratio:auto}}   /* 넓은 화면: 사진이 시작 버튼을 밀어내지 않게 */
+  .facts{display:flex;flex-wrap:wrap;gap:6px 14px;color:#444;font-size:14px;margin:12px 0 0}
+  .facts b{color:#111}
+
+  /* 고르기 화면 */
+  .bar{height:6px;background:#e3e3e3;border-radius:6px;overflow:hidden;margin:8px 0 14px}
+  .bar i{display:block;height:100%;background:#111;width:0;transition:width .25s}
+  .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .qhead h2{font-size:clamp(20px,5.4vw,26px);margin:0;letter-spacing:-.01em}
+  .qhead span{color:#777;font-size:14px;white-space:nowrap}
+  .pair{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+  @media (min-width:700px){.pair{grid-template-columns:1fr 1fr}}
+  .pick{position:relative;display:block;width:100%;padding:0;border:0;border-radius:16px;overflow:hidden;background:#ddd;cursor:pointer;aspect-ratio:4/3;max-height:38vh;-webkit-tap-highlight-color:transparent}
+  @media (min-width:700px){.pick{max-height:none}}
+  .pick img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+  .pick em{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);color:#fff;font-style:normal;font-weight:700;font-size:14px;padding:4px 10px;border-radius:20px}
+  .pick.on{outline:4px solid #111;outline-offset:-4px}
+  .pick.on img{transform:scale(1.03)}
+  .pick.off{opacity:.35}
+  @media (hover:hover){.pick:hover img{transform:scale(1.03)}}
+  .skip{display:block;margin:12px auto 0;background:none;border:0;color:#666;text-decoration:underline;font-size:15px;font-family:inherit;cursor:pointer;padding:10px}
+
+  /* 결과 */
+  .rcard{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+  .rtop{padding:22px 20px 20px;color:#fff}
+  .rtop small{font-size:14px;opacity:.9}
+  .rtop h2{font-size:clamp(30px,8vw,46px);line-height:1.12;margin:6px 0 8px;letter-spacing:-.02em}
+  .rtop p{margin:0;font-size:17px;opacity:.95}
+  .rbody{padding:18px 20px 20px}
+  .feat{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+  .feat li{padding:10px 12px;background:#f4f4f2;border-radius:10px;font-size:15px}
+  .feat li b{margin-right:6px}
+  .meter{margin:0 0 12px}
+  .meter .lb{display:flex;justify-content:space-between;font-size:13px;color:#555;margin-bottom:4px}
+  .meter .tr{position:relative;height:10px;border-radius:10px;background:#ececec}
+  .meter .tr i{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #bbb;transform:translateX(-50%)}
+  .meter .pc{font-size:13px;color:#333;margin-top:6px;text-align:center}
+  h3{font-size:19px;margin:26px 0 10px}
+  .sites{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:640px){.sites{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .site{display:block;background:#fff;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;border:1px solid var(--line)}
+  .site .ph{aspect-ratio:16/10;background:#ddd center/cover}
+  .site .tx{padding:10px 12px;font-size:14px;color:#555}
+  .site .tx b{display:block;color:#111;font-size:16px}
+  .site .tx u{color:#5b6cff;text-decoration:none;font-size:13px}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .acts .btn{font-size:15px;padding:0 10px}
+  .next{display:grid;gap:8px;margin-top:22px;padding:18px;border-radius:16px;background:#111;color:#fff}
+  .next p{margin:0 0 6px;font-size:15px;color:#ddd}
+  .next .btn{background:#fff;color:#111}
+  .next .btn.ghost{background:transparent;color:#fff;border-color:#666}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:9;max-width:90vw;text-align:center}
+  .types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .types div{border-radius:12px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.4}
+  .types div b{display:block;font-size:15px}
+  .types div.me{outline:3px solid #111;outline-offset:2px}
+  .foot{margin-top:28px;color:#888;font-size:13px}
+  .imgsave{margin-top:14px;text-align:center}
+  .imgsave img{max-width:100%;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+  .imgsave p{font-size:14px;color:#555;margin:8px 0 0}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">SPACEBASE · 사무실 취향 테스트</div>
+
+  <!-- 시작 -->
+  <section id="start">
+    <h1>우리 회사는<br>어떤 사무실이 어울릴까?</h1>
+    <p class="lead">스페이스베이스가 실제로 만든 사무실 사진 두 장 중 <b>더 끌리는 쪽</b>을 10번 고르면, 우리 회사에 어울리는 사무실 유형과 비슷한 현장을 알려 드려요.</p>
+    <div class="mosaic" id="mosaic"></div>
+    <button class="btn wide" id="go">시작하기</button>
+    <div class="facts"><span><b>1분</b>이면 끝나요</span><span>사진은 모두 <b>실제 현장</b></span><span>이름·연락처 안 받아요</span></div>
+  </section>
+
+  <!-- 고르기 -->
+  <section id="quiz" hidden>
+    <div class="qhead"><h2 id="qText">어느 쪽이 더 끌리세요?</h2><span id="qNum">1 / 10</span></div>
+    <div class="bar"><i id="qBar"></i></div>
+    <div class="pair" id="pair"></div>
+    <button class="skip" id="skip">둘 다 비슷해요 · 다른 사진 보기</button>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" hidden>
+    <div class="rcard">
+      <div class="rtop" id="rTop"><small>우리 회사에 어울리는 사무실은</small><h2 id="rName"></h2><p id="rLine"></p></div>
+      <div class="rbody">
+        <ul class="feat" id="rFeat"></ul>
+        <div class="meter"><div class="lb"><span>차분한 흰색·회색</span><span>따뜻한 나무·베이지</span></div><div class="tr"><i id="mW"></i></div><div class="pc" id="pW"></div></div>
+        <div class="meter"><div class="lb"><span>덜어 낸 차분함</span><span>색·포인트 있는 개성</span></div><div class="tr"><i id="mB"></i></div><div class="pc" id="pB"></div></div>
+      </div>
+    </div>
+
+    <div class="acts">
+      <button class="btn ghost" id="saveImg">결과 그림 저장</button>
+      <button class="btn ghost" id="copyLink">링크 복사</button>
+      <button class="btn ghost" id="shareBtn" hidden style="grid-column:1/-1">카톡·인스타로 공유하기</button>
+    </div>
+    <div class="imgsave" id="imgBox" hidden><img id="imgOut" alt="취향 테스트 결과 그림"><p id="imgTip"></p></div>
+
+    <h3 id="sitesTitle">이 취향에 맞는 우리 현장</h3>
+    <div class="sites" id="rSites"></div>
+
+    <div class="next">
+      <p id="nextTxt">이 취향으로 우리 회사 평수에 맞춰 회의실·자리 수, 공사 기간까지 바로 볼 수 있어요.</p>
+      <a class="btn wide" id="toHelper" href="#">이 취향으로 준비 도우미 해 보기</a>
+      <a class="btn ghost wide" id="toAsk" href="#">견적 상담 받기</a>
+    </div>
+
+    <h3>네 가지 사무실 유형</h3>
+    <div class="types" id="types"></div>
+    <button class="btn ghost wide" id="again" style="margin-top:18px">다시 하기</button>
+    <p class="foot">사진은 모두 스페이스베이스가 직접 설계·시공한 현장입니다. 현장을 누르면 홈페이지에서 자세히 볼 수 있어요.</p>
+  </section>
+
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="sites.js"></script>
+<script>
+{
+/* ===== 바꾸는 곳 ===== */
+const HELPER_URL = '../';   // 준비 도우미 주소 (깃허브: office-helper/ 아래 taste/에 이 테스트를 둠)
+const ROUNDS = 10;
+const IMG = f => 'https://www.spacebase.co.kr/api/media/file/' + f;
+const WORK = id => 'https://www.spacebase.co.kr/ko/works/' + encodeURIComponent(id);
+
+/* 현장 사진 분위기 점수 — 2026-12-16 대표 사진 60장을 직접 보고 매김
+   w: 따뜻함(+2 나무·베이지·붉은 계열) ↔ 차가움(-2 흰색·회색·검정·금속)
+   b: 개성(+2 진한 색·식물·특이한 모양) ↔ 차분함(-2 덜어 낸 흰 벽·무채색)
+   q: 1 = 고르기 문제에 씀(공간이 보이는 사진), 0 = 로고 벽·글자 벽·흐린 사진이라 문제엔 안 씀 */
+const MOOD = {
+ 'ab180':[-1,-1,1],'purgo':[1,2,1],'clo':[0,1,1],'AITRICS':[1,-2,1],'OCEAN-BLUE':[-1,2,1],'athome':[-1,-2,1],
+ 'XCENA':[2,-1,1],'SONOMAMG':[2,2,1],'eclat':[-1,1,1],'innospace':[-2,1,1],'REWRLD_LAB':[-2,-1,1],'RLWRLD_HQ':[1,-1,1],
+ 'CAE':[-1,-1,0],'suprema-2':[0,1,1],'vphi':[-2,0,0],'밀리의서재':[2,0,1],'future-play':[1,-2,1],'stl':[1,0,1],
+ 'rlwrld':[-2,-1,1],'suprema':[-1,0,0],'스타-법무법인':[1,1,1],'쿠퍼비전':[1,0,1],'deluxe-2':[2,1,1],'capstone-partners':[-1,-2,0],
+ 'wyatt':[1,2,1],'rebellions':[-1,1,1],'murata':[2,2,1],'gongzone':[0,-1,1],'wyatt-lounge':[1,2,1],'wemade-2':[2,1,1],
+ 'yooncoms':[0,-1,1],'대학내일-es':[1,2,1],'wavve':[-1,1,1],'proteina':[-2,-1,1],'utc':[-1,-1,1],'pacsen':[-2,-2,1],
+ 'enki':[-1,2,1],'saige-research':[0,-2,1],'wemade':[-1,-2,1],'krew-capital':[-1,-1,1],'quotalab':[1,-1,1],'autostore':[-1,2,1],
+ 'ascendo-ventures':[-1,-1,0],'jobisvillains-3-3':[0,0,1],'대학내일':[2,1,1],'nhr':[1,-2,1],'awesomepiece':[-1,0,1],'deluxe':[0,2,1],
+ 'est-soft':[-2,0,1],'sbe-spacebase':[0,0,0],'sick':[0,0,1],'sebia':[-2,-1,1],'the-watermelon':[1,2,1],'estate-cloud':[0,-2,1],
+ 'fadu-1':[-1,1,1],'fadu-2':[-2,2,1],'mound':[-1,1,1],'rxc':[-2,0,0],'silvia':[0,1,1],'thor-drive':[1,2,1]
+};
+const SKIP_RESULT = new Set(['sbe-spacebase']);   // 우리 사무실 외관은 추천에서 뺌
+
+/* 유형 4가지 */
+const TYPES = {
+ natural:{name:'포근한 내추럴형', color:'#9a7550', line:'나무와 베이지 톤, 오래 머물러도 편한 사무실',
+   feat:[['나무','바닥·벽·가구에 나무를 써서 따뜻하게'],['색','눈이 편한 베이지·아이보리 벽'],['쉼','카페처럼 쉬어 갈 수 있는 라운지']]},
+ color:{name:'생기 넘치는 컬러형', color:'#d4572a', line:'색과 식물로 사람이 모이는 사무실',
+   feat:[['색','회사 색을 살린 소파·벽 포인트'],['식물','곳곳에 화분과 초록 식물'],['모임','다 같이 모이는 넓은 라운지·카페']]},
+ gallery:{name:'정돈된 갤러리형', color:'#6f7680', line:'흰색과 회색으로 덜어 낸 깔끔한 사무실',
+   feat:[['흰 벽','군더더기 없는 흰 벽과 밝은 바닥'],['숨김','눈에 안 띄게 넣은 수납과 간접 조명'],['집중','조용하고 집중하기 좋은 분위기']]},
+ signature:{name:'또렷한 시그니처형', color:'#1f2a44', line:'진한 색과 금속으로 첫인상이 강한 사무실',
+   feat:[['진한 색','검정·남색처럼 진한 색 벽과 바닥'],['소재','금속·유리로 단단하고 세련되게'],['로고','들어서자마자 보이는 로고 벽']]}
+};
+const typeOf = (w,b) => w>=0 ? (b>=0?'color':'natural') : (b>=0?'signature':'gallery');
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SITES = (window.SITES||[]).filter(s => MOOD[s.id]).map(s => ({...s, w:MOOD[s.id][0], b:MOOD[s.id][1], q:MOOD[s.id][2]}));
+const brand = s => s.n.replace(/\s*(I|II|LAB|HQ|Lounge|ES)$/i,'').replace(/_.*/,'').toLowerCase();
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a };
+
+let round=0, sw=0, sb=0, maxW=0, maxB=0, used=new Set(), usedBrand=new Set(), picks=[], cur=null, busy=false;
+
+/* 시작 화면 사진 */
+$('mosaic').innerHTML = shuffle(SITES.filter(s=>s.q)).slice(0,6).map(s=>`<div style="background-image:url('${IMG(s.img)}')"></div>`).join('');
+
+/* 한 문제 만들기: 짝수 번은 따뜻함↔차가움, 홀수 번은 개성↔차분함을 크게 다르게 */
+function makePair(){
+  const axis = round%2===0 ? 'w' : 'b', other = axis==='w'?'b':'w';
+  const pool = SITES.filter(s => s.q && !used.has(s.id) && !usedBrand.has(brand(s)));
+  for(let t=0;t<60;t++){
+    const A = shuffle(pool.filter(s=>s[axis]>=1)), B = shuffle(pool.filter(s=>s[axis]<=-1));
+    for(const a of A){ const b = B.find(x => brand(x)!==brand(a) && Math.abs(x[other]-a[other])<=1); if(b) return Math.random()<.5?[a,b]:[b,a]; }
+    break;
+  }
+  const p = shuffle(pool); return p.length>=2 ? [p[0],p[1]] : null;
+}
+function showRound(){
+  cur = makePair();
+  if(!cur){ return finish(); }
+  $('qNum').textContent = `${round+1} / ${ROUNDS}`;
+  $('qBar').style.width = (round/ROUNDS*100)+'%';
+  $('qText').textContent = ['어느 쪽이 더 끌리세요?','여기서 일한다면 어느 쪽?','손님을 맞는다면 어느 쪽?','우리 팀에 더 맞는 쪽은?'][round%4];
+  $('pair').innerHTML = cur.map((s,i)=>`<button class="pick" data-i="${i}" aria-label="${i?'오른쪽(아래)':'왼쪽(위)'} 사진 고르기"><img src="${IMG(s.img)}" alt="사무실 사진 ${i+1}" decoding="async"><em>${i?'B':'A'}</em></button>`).join('');
+  busy=false;
+  // 다음 문제 사진 미리 받기는 고른 뒤에
+}
+function choose(i){
+  if(busy) return; busy=true;
+  const s = cur[i], o = cur[1-i];
+  sw += s.w; sb += s.b; maxW += Math.max(Math.abs(s.w),Math.abs(o.w),1); maxB += Math.max(Math.abs(s.b),Math.abs(o.b),1);
+  picks.push(s.id);
+  cur.forEach(x=>{used.add(x.id); usedBrand.add(brand(x))});
+  document.querySelectorAll('.pick').forEach((el,k)=>el.classList.add(k===i?'on':'off'));
+  setTimeout(()=>{ round++; round>=ROUNDS ? finish() : showRound(); window.scrollTo({top:0}); }, 280);
+}
+$('pair').addEventListener('click', e => { const b=e.target.closest('.pick'); if(b) choose(+b.dataset.i); });
+document.addEventListener('keydown', e => { if($('quiz').hidden) return; if(e.key==='ArrowLeft'||e.key==='1') choose(0); if(e.key==='ArrowRight'||e.key==='2') choose(1); });
+$('skip').onclick = () => { if(busy||!cur) return; cur.forEach(x=>used.add(x.id)); showRound(); };
+
+function start(){
+  round=0; sw=sb=maxW=maxB=0; used=new Set(); usedBrand=new Set(); picks=[];
+  $('start').hidden=true; $('result').hidden=true; $('quiz').hidden=false;
+  history.replaceState(null,'',location.pathname+location.search);
+  showRound(); window.scrollTo({top:0});
+}
+$('go').onclick = start; $('again').onclick = start;
+
+/* 결과 */
+let R=null;
+function finish(){
+  const pw = maxW ? Math.round(50 + sw/maxW*50) : 50, pb = maxB ? Math.round(50 + sb/maxB*50) : 50;
+  showResult(typeOf(sw,sb), pw, pb, picks);
+}
+function pickSites(t, pw, pb, mine){
+  // 그 유형다운 현장이 먼저 나오게: 기준점을 각 축에서 최소 1.6만큼 유형 쪽으로 밀고, 한 축이 0(중간)인 사진은 뒤로
+  const sg = {natural:[1,-1],color:[1,1],gallery:[-1,-1],signature:[-1,1]}[t];
+  const tw = sg[0]*Math.max(1.6, Math.abs((pw-50)/25)), tb = sg[1]*Math.max(1.6, Math.abs((pb-50)/25));
+  const ok = SITES.filter(s => !SKIP_RESULT.has(s.id) && typeOf(s.w,s.b)===t);
+  const score = s => (mine.includes(s.id)?-1:0) + (s.q?0:2) + (s.w===0||s.b===0?1:0) + Math.hypot(s.w-tw, s.b-tb);
+  const out=[], seen=new Set();
+  for(const s of ok.sort((a,b)=>score(a)-score(b))){ if(seen.has(brand(s))) continue; seen.add(brand(s)); out.push(s); if(out.length===3) break; }
+  return out;
+}
+function showResult(t, pw, pb, mine){
+  const T = TYPES[t]; R = {t,pw,pb};
+  $('start').hidden=true; $('quiz').hidden=true; $('result').hidden=false;
+  $('rTop').style.background = T.color;
+  $('rName').textContent = T.name; $('rLine').textContent = T.line;
+  $('rFeat').innerHTML = T.feat.map(f=>`<li><b>${esc(f[0])}</b>${esc(f[1])}</li>`).join('');
+  const clamp = v => Math.max(3, Math.min(97, v));
+  $('mW').style.left = clamp(pw)+'%'; $('mW').style.background = T.color;
+  $('mB').style.left = clamp(pb)+'%'; $('mB').style.background = T.color;
+  $('pW').textContent = pw>=50 ? `따뜻한 쪽 ${pw}%` : `차분한 흰색·회색 쪽 ${100-pw}%`;
+  $('pB').textContent = pb>=50 ? `개성 있는 쪽 ${pb}%` : `덜어 낸 쪽 ${100-pb}%`;
+  const ss = pickSites(t, pw, pb, mine||[]); R.sites = ss;
+  $('sitesTitle').textContent = mine && mine.length ? '이 취향에 맞는 우리 현장' : `${T.name}에 맞는 우리 현장`;
+  $('rSites').innerHTML = ss.map(s=>`<a class="site" href="${WORK(s.id)}" target="_blank" rel="noopener"><div class="ph" style="background-image:url('${IMG(s.img)}')"></div><div class="tx"><b>${esc(s.n)}</b>${esc(s.py)}평 · ${esc(s.loc)}${(mine||[]).includes(s.id)?' · <b style="display:inline;font-size:13px">직접 고른 사진</b>':''}<br><u>홈페이지에서 보기 →</u></div></a>`).join('');
+  $('types').innerHTML = Object.entries(TYPES).map(([k,v])=>`<div style="background:${v.color}" class="${k===t?'me':''}"><b>${esc(v.name)}</b>${esc(v.line)}</div>`).join('');
+  const q = `?taste=${t}`;
+  $('toHelper').href = HELPER_URL + q;
+  $('toAsk').href = HELPER_URL + q + '#ask';
+  $('imgBox').hidden = true;
+  history.replaceState(null,'',location.pathname+location.search+'#'+t+'-'+pw+'-'+pb);
+  window.scrollTo({top:0});
+}
+
+/* 링크로 받은 결과 바로 보기: #color-72-64 */
+function fromHash(){
+  const m = location.hash.match(/^#(natural|color|gallery|signature)(?:-(\d{1,3})-(\d{1,3}))?$/);
+  if(!m) return false;
+  const t=m[1], d={natural:[70,30],color:[70,70],gallery:[30,30],signature:[30,70]}[t];
+  const pw = m[2]?Math.min(100,+m[2]):d[0], pb = m[3]?Math.min(100,+m[3]):d[1];
+  showResult(t,pw,pb,[]);
+  $('again').textContent = '나도 해 보기';
+  return true;
+}
+fromHash();
+window.addEventListener('hashchange', fromHash);
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.k); toast.k=setTimeout(()=>t.hidden=true,2200); }
+
+$('copyLink').onclick = async () => {
+  const url = location.href;
+  try{ await navigator.clipboard.writeText(url); toast('링크를 복사했어요. 카톡에 붙여 넣어 보내 보세요.'); }
+  catch(e){ prompt('이 링크를 복사하세요', url); }
+};
+
+/* 결과 그림 (1080×1350, 인스타 세로 비율) */
+const loadImg = src => new Promise((ok,no)=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>ok(im); im.onerror=no; im.src=src; });
+function cover(g, im, x, y, w, h){ const r=Math.max(w/im.width,h/im.height), sw=w/r, sh=h/r; g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h); }
+async function makeImage(){
+  const T = TYPES[R.t], W=1080, H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  const F = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  try{ await document.fonts.load(`800 80px Pretendard`); }catch(e){}
+  g.fillStyle='#fff'; g.fillRect(0,0,W,H);
+  const ims = await Promise.all(R.sites.map(s=>loadImg(IMG(s.img)).catch(()=>null)));
+  // 사진: 위 큰 것 1 + 아래 작은 것 2
+  g.fillStyle='#ddd';
+  if(ims[0]) cover(g,ims[0],0,0,W,470); else g.fillRect(0,0,W,470);
+  if(ims[1]) cover(g,ims[1],0,476,537,250); else g.fillRect(0,476,537,250);
+  if(ims[2]) cover(g,ims[2],543,476,537,250); else g.fillRect(543,476,537,250);
+  g.fillStyle=T.color; g.fillRect(0,726,W,H-726);
+  g.fillStyle='rgba(255,255,255,.85)'; g.font=`600 34px ${F}`; g.fillText('우리 회사에 어울리는 사무실은',64,800);
+  g.fillStyle='#fff'; g.font=`800 88px ${F}`; g.fillText(T.name,60,905);
+  g.font=`500 38px ${F}`; g.fillText(T.line,64,970);
+  g.font=`500 32px ${F}`;
+  T.feat.forEach((f,i)=>{ g.fillStyle='rgba(255,255,255,.18)'; roundRect(g,64,1010+i*70,W-128,56,14); g.fill(); g.fillStyle='#fff'; g.fillText('· '+f[1],88,1048+i*70); });
+  g.fillStyle='rgba(255,255,255,.8)'; g.font=`600 28px ${F}`;
+  g.fillText('SPACEBASE 사무실 취향 테스트',64,1300);
+  g.textAlign='right'; g.font=`500 24px ${F}`; g.fillText('사진: 스페이스베이스 실제 현장',W-64,1300); g.textAlign='left';
+  return c;
+}
+function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+const toBlob = c => new Promise(ok=>c.toBlob(ok,'image/png'));
+const fileName = () => `사무실취향_${TYPES[R.t].name}.png`;
+
+$('saveImg').onclick = async () => {
+  $('saveImg').textContent='만드는 중…';
+  try{
+    const c = await makeImage(), blob = await toBlob(c), url = URL.createObjectURL(blob);
+    $('imgOut').src = url; $('imgBox').hidden=false;
+    const a=document.createElement('a'); a.href=url; a.download=fileName(); document.body.appendChild(a); a.click(); a.remove();
+    $('imgTip').textContent = /iPhone|iPad|Android/i.test(navigator.userAgent) ? '저장이 안 되면 위 그림을 길게 눌러 \'사진에 저장\'을 누르세요.' : '그림을 내려받았어요.';
+  }catch(e){ toast('그림을 만들지 못했어요. 화면을 캡처해 주세요.'); }
+  $('saveImg').textContent='결과 그림 저장';
+};
+
+/* 휴대폰 공유(카톡·인스타 등) — 되는 기기에서만 버튼 보임 */
+if(navigator.share){ $('shareBtn').hidden=false; }
+$('shareBtn').onclick = async () => {
+  try{
+    const c = await makeImage(), blob = await toBlob(c), file = new File([blob], fileName(), {type:'image/png'});
+    const text = `우리 회사에 어울리는 사무실은 '${TYPES[R.t].name}' — 스페이스베이스 사무실 취향 테스트`;
+    if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file], text, url:location.href});
+    else await navigator.share({title:'사무실 취향 테스트', text, url:location.href});
+  }catch(e){ if(e && e.name!=='AbortError') toast('공유하지 못했어요. 링크 복사를 써 주세요.'); }
+};
+}
+</script>
+</body>
+</html>
