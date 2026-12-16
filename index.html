@@ -14,6 +14,8 @@
   header .brand{font-weight:800;letter-spacing:.08em;font-size:13px;color:var(--sub)}
   h1{font-size:30px;margin:6px 0 6px}
   header p{margin:0;color:var(--sub)}
+  .tasteNote{margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff6e0;color:#5a4300;font-size:14px}
+  @media print{.tasteNote{display:none}}
   main{max-width:1180px;margin:0 auto;padding:16px 20px 60px;display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start}
   @media (max-width:900px){main{grid-template-columns:1fr}}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
@@ -683,6 +685,15 @@ const RF = [
   box.addEventListener('input', render); box.addEventListener('change', render);
   // 라디오는 다시 누르면 선택 풀기
   box.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('click', () => { if (r.dataset.was==='1') { r.checked=false; r.dataset.was=''; render(); } else { box.querySelectorAll(`input[name="${r.name}"]`).forEach(x=>x.dataset.was=''); r.dataset.was='1'; } }));
+  // 취향 테스트에서 넘어왔으면(?taste=natural 등) '원하는 분위기' 칸에 결과를 미리 적어 둠
+  const TASTE = {natural:'포근한 내추럴형 (나무·베이지 톤, 편한 라운지)', color:'생기 넘치는 컬러형 (색 포인트·식물·모이는 라운지)', gallery:'정돈된 갤러리형 (흰색·회색, 깔끔하고 조용하게)', signature:'또렷한 시그니처형 (진한 색·금속, 로고 벽)'};
+  const tk = new URLSearchParams(location.search).get('taste');
+  if (TASTE[tk]) {
+    const dd = $('rf_designDirection'); if (dd && !dd.value) dd.value = '취향 테스트 결과: ' + TASTE[tk];
+    const n = document.createElement('div'); n.className = 'tasteNote';
+    n.textContent = `취향 테스트 결과 '${TASTE[tk].split(' (')[0]}'을 견적 상담의 '원하는 분위기' 칸에 넣어 뒀어요. 평수부터 넣어 보세요.`;
+    document.querySelector('header')?.appendChild(n);
+  }
 })();function rv(k){ // 견적 요청서 칸 값 읽기
   const el = document.getElementById('rf_'+k);
   if (el && el.type==='file') return [...el.files].map(f=>f.name).join(', ');
