@@ -136,6 +136,7 @@
     <div class="next">
       <p id="nextTxt">이 취향으로 우리 회사 평수에 맞춰 회의실·자리 수, 공사 기간까지 바로 볼 수 있어요.</p>
       <a class="btn wide" id="toHelper" href="#">이 취향으로 준비 도우미 해 보기</a>
+      <a class="btn ghost wide" id="to3d" href="#">이 분위기로 3D 사무실 꾸며 보기</a>
       <a class="btn ghost wide" id="toPlan" href="#">대표님 보고용 기획서 만들기</a>
       <a class="btn ghost wide" id="toAsk" href="#">견적 상담 받기</a>
     </div>
@@ -277,6 +278,7 @@ function showResult(t, pw, pb, mine){
   $('toHelper').href = HELPER_URL + q;
   $('toAsk').href = HELPER_URL + q + '#ask';
   $('toPlan').href = HELPER_URL + q + '&plan=1';
+  $('to3d').href = HELPER_URL + '3d/' + q;
   $('imgBox').hidden = true;
   R.blob = null; const myR = R; setTimeout(()=>makeImage().then(toBlob).then(b=>{ if (R===myR) R.blob=b; }).catch(()=>{}), 0);   // 공유 버튼을 누르면 바로 열리게 미리 만듦
   history.replaceState(null,'',location.pathname+location.search+'#'+t+'-'+pw+'-'+pb);
