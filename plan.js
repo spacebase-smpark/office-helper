@@ -22,6 +22,15 @@ const $p = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kd = d => `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.(${'일월화수목금토'[d.getDay()]})`;
 const pairs = a => a.reduce((o,x,i)=>(i%2?o[o.length-1].push(x):o.push([x]),o),[]);
+// 3D로 꾸며 보기에서 저장한 배치 (같은 평수일 때만)
+function sb3d(){ try { const d = JSON.parse(localStorage.getItem('sb3d')||'null'); return d && d.py ? d : null; } catch(e){ return null; } }
+function sec3d(p){ const d = sb3d(); if (!d || !d.img || Math.abs(d.py - p) > 1) return '';
+  const mt = (d.mtS||0)+(d.mtM||0)+(d.mtL||0);
+  const rest = [d.exec&&`대표실 ${d.exec}`, d.booth&&`폰부스 ${d.booth}`, d.lounge&&'라운지·탕비실', d.relax&&`휴게실 ${d.relax}`, d.store&&`창고·서버실 ${d.store}`, d.guest&&`접견실 ${d.guest}`].filter(Boolean).join(' · ');
+  return `<div class="sec"><h3>2-1. 3D로 꾸며 본 배치(안)</h3>
+    <img src="${d.img}" alt="" style="width:100%;height:340px;object-fit:contain;background:#f1f0ec;border-radius:6px;display:block">
+    <p style="margin:8px 0 0"><b>${d.seats}석 · 회의실 ${mt}개</b>${rest?' · '+esc(rest):''} (가로 약 ${d.W}m × 세로 약 ${d.D}m로 가정)</p>
+    <p class="muted" style="margin-top:4px">스페이스베이스 '3D로 꾸며 보기'로 직접 놓아 본 배치. 실제 설계와 다를 수 있음 — 기둥·창·출입구 위치에 따라 달라지므로 평면도를 받아 확정함.</p></div>`; }
 const IMG = f => 'https://www.spacebase.co.kr/api/media/file/'+f;
 
 /* ---------- 모양 ---------- */
@@ -212,7 +221,7 @@ function pages(D){
       <div class="lg">${bar.map(([k,v])=>`<span><i style="background:${COLORS[k]}"></i>${NAMES[k]} ${r1(v/PY)}평</span>`).join('')}</div>
       ${RS.length?`<h4>참고: 비슷한 평수 실제 사무실의 실 구성</h4><table><tr><th>평수</th><th>회의실</th><th>임원실</th><th>통화 부스</th><th>휴게실</th><th>창고</th></tr>${RS.map(({r})=>`<tr><td>${r[0]}평</td><td>${r[1]+r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join('')}<tr style="font-weight:700"><td>이번 계획</td><td>${mt}</td><td>${S.exec}</td><td>${S.booth}</td><td>${S.relax}</td><td>${S.store}</td></tr></table>`:''}
       <p class="muted" style="margin-top:8px">자리 수는 실제 시공 사무실 도면 12곳의 좌석 수, 실 구성은 실제 견적서 19곳 기준으로 계산함. 기둥·창·출입구 위치에 따라 달라지므로 평면도를 받아 확정함.</p>
-    </div>${ft(2,N)}</div>`;
+    </div>${sec3d(p)}${ft(2,N)}</div>`;
 
   // 3쪽 분위기 + 일정
   const ex = T ? T.ex.map(id=>SITES.find(s=>s.id===id)).filter(Boolean) : [];
@@ -351,5 +360,21 @@ $p('planOpen') && ($p('planOpen').onclick = openPlan);
 const hd = document.querySelector('header');
 if (hd) hd.insertAdjacentHTML('beforeend', `<p class="planLink" style="margin-top:8px;font-size:14px">사무실 이전을 보고해야 하나요? <a href="#" id="planOpen2" style="color:#111;font-weight:700">대표님 보고용 기획서 만들기 →</a></p>`);
 $p('planOpen2') && ($p('planOpen2').onclick = e => { e.preventDefault(); openPlan(); });
+// 3D로 꾸며 보기·다른 도구에서 넘어온 값 (?py= &feel= &from3d=1)
+{ const q = new URLSearchParams(location.search);
+  const py = parseFloat(q.get('py'));
+  if (py > 0) { const b = document.querySelector('.seg[data-name=areaType] button[data-v=net]'); if (b && S.areaType!=='net') b.click(); setPy(py); }
+  const fe = q.get('feel'); if (['tight','std','wide'].includes(fe)) { const b = document.querySelector(`.seg[data-name=feel] button[data-v=${fe}]`); if (b) b.click(); }
+  const d = q.get('from3d')==='1' ? sb3d() : null;
+  if (d) { for (const k of ['mtS','mtM','mtL','exec','booth','relax','guest','store']) if (setters[k]) setters[k](d[k]||0, false);
+    S.custom = true; $('lounge').checked = !!d.lounge; render();
+    const mt = (d.mtS||0)+(d.mtM||0)+(d.mtL||0);
+    const line = `3D로 꾸며 본 배치: ${d.seats}석, 회의실 ${mt}개${d.exec?`, 대표실 ${d.exec}`:''}${d.booth?`, 폰부스 ${d.booth}`:''} (배치 그림은 기획서 PDF에 들어가요)`;
+    const msg = document.getElementById('rf_message'); if (msg && !msg.value) { msg.value = line; msg.dispatchEvent(new Event('input', {bubbles:true})); }
+    const n = document.createElement('div'); n.className = 'tasteNote'; n.textContent = `3D로 꾸민 배치(${d.seats}석 · 회의실 ${mt}개)를 불러왔어요. 공간 구성 칸에 그대로 넣어 뒀어요.`;
+    document.querySelector('header').appendChild(n); render(); } }
+// 3D로 꾸며 보기 링크
+if (hd) { hd.insertAdjacentHTML('beforeend', `<p class="planLink" style="margin-top:4px;font-size:14px">공간을 눈으로 보고 싶나요? <a href="3d/" id="open3d" style="color:#111;font-weight:700">우리 사무실 3D로 꾸며 보기 →</a></p>`);
+  $p('open3d').onclick = e => { const t = new URLSearchParams(location.search).get('taste'); e.currentTarget.href = `3d/?py=${Math.round(netPy()*10)/10}&feel=${S.feel}${t?'&taste='+t:''}`; }; }
 if (new URLSearchParams(location.search).get('plan') === '1') setTimeout(openPlan, 50);
 }
