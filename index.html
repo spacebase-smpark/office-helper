@@ -15,7 +15,8 @@
   h1{font-size:30px;margin:6px 0 6px}
   header p{margin:0;color:var(--sub)}
   .tasteNote{margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff6e0;color:#5a4300;font-size:14px}
-  @media print{.tasteNote{display:none}}
+  @media print{.tasteNote,.planLink{display:none}}
+  body.pdfmode .planLink{display:none!important}
   main{max-width:1180px;margin:0 auto;padding:16px 20px 60px;display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start}
   @media (max-width:900px){main{grid-template-columns:1fr}}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
@@ -854,5 +855,6 @@ function downloadPdf(){
 $('fbPdf').onclick = downloadPdf;
 render();
 </script>
+<script src="plan.js"></script>
 </body>
 </html>
