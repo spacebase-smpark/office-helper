@@ -124,9 +124,9 @@
     </div>
 
     <div class="acts">
-      <button class="btn ghost" id="saveImg">결과 그림 저장</button>
-      <button class="btn ghost" id="copyLink">링크 복사</button>
-      <button class="btn ghost" id="shareBtn" hidden style="grid-column:1/-1">카톡·인스타로 공유하기</button>
+      <button class="btn" id="kakaoBtn" style="background:#fee500;color:#191919;border-color:#fee500">카톡으로 보내기</button>
+      <button class="btn ghost" id="saveImg">인스타에 올릴 그림</button>
+      <button class="btn ghost" id="copyLink" style="grid-column:1/-1">링크 복사</button>
     </div>
     <div class="imgsave" id="imgBox" hidden><img id="imgOut" alt="취향 테스트 결과 그림"><p id="imgTip"></p></div>
 
@@ -136,6 +136,7 @@
     <div class="next">
       <p id="nextTxt">이 취향으로 우리 회사 평수에 맞춰 회의실·자리 수, 공사 기간까지 바로 볼 수 있어요.</p>
       <a class="btn wide" id="toHelper" href="#">이 취향으로 준비 도우미 해 보기</a>
+      <a class="btn ghost wide" id="toPlan" href="#">대표님 보고용 기획서 만들기</a>
       <a class="btn ghost wide" id="toAsk" href="#">견적 상담 받기</a>
     </div>
 
@@ -275,7 +276,9 @@ function showResult(t, pw, pb, mine){
   const q = `?taste=${t}`;
   $('toHelper').href = HELPER_URL + q;
   $('toAsk').href = HELPER_URL + q + '#ask';
+  $('toPlan').href = HELPER_URL + q + '&plan=1';
   $('imgBox').hidden = true;
+  R.blob = null; const myR = R; setTimeout(()=>makeImage().then(toBlob).then(b=>{ if (R===myR) R.blob=b; }).catch(()=>{}), 0);   // 공유 버튼을 누르면 바로 열리게 미리 만듦
   history.replaceState(null,'',location.pathname+location.search+'#'+t+'-'+pw+'-'+pb);
   window.scrollTo({top:0});
 }
@@ -330,26 +333,39 @@ function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x
 const toBlob = c => new Promise(ok=>c.toBlob(ok,'image/png'));
 const fileName = () => `사무실취향_${TYPES[R.t].name}.png`;
 
-$('saveImg').onclick = async () => {
-  $('saveImg').textContent='만드는 중…';
-  try{
-    const c = await makeImage(), blob = await toBlob(c), url = URL.createObjectURL(blob);
-    $('imgOut').src = url; $('imgBox').hidden=false;
-    const a=document.createElement('a'); a.href=url; a.download=fileName(); document.body.appendChild(a); a.click(); a.remove();
-    $('imgTip').textContent = /iPhone|iPad|Android/i.test(navigator.userAgent) ? '저장이 안 되면 위 그림을 길게 눌러 \'사진에 저장\'을 누르세요.' : '그림을 내려받았어요.';
-  }catch(e){ toast('그림을 만들지 못했어요. 화면을 캡처해 주세요.'); }
-  $('saveImg').textContent='결과 그림 저장';
+const MOBILE = window.__MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent));
+const shareText = () => `우리 회사에 어울리는 사무실은 '${TYPES[R.t].name}'! 1분 사무실 취향 테스트 해 보세요 — 스페이스베이스`;
+async function copyText(s){ try{ await navigator.clipboard.writeText(s); return true; }catch(e){ prompt('이 내용을 복사하세요', s); return false; } }
+
+/* 카톡: 휴대폰은 공유 창(카톡 고르기), PC는 링크 복사 → 카톡 PC에 붙여 넣기 */
+$('kakaoBtn').onclick = async () => {
+  const url = location.href;
+  if (MOBILE && navigator.share) {
+    try { await navigator.share({title:'사무실 취향 테스트', text:shareText(), url}); return; }
+    catch(e){ if (e && e.name==='AbortError') return; }
+  }
+  await copyText(shareText()+'\n'+url);
+  toast(MOBILE ? '링크를 복사했어요. 카톡 대화창에 붙여 넣어 보내세요.' : '복사했어요. 카톡 PC 대화창에 Ctrl+V로 붙여 넣으세요.');
 };
 
-/* 휴대폰 공유(카톡·인스타 등) — 되는 기기에서만 버튼 보임 */
-if(navigator.share){ $('shareBtn').hidden=false; }
-$('shareBtn').onclick = async () => {
+/* 인스타: 링크는 못 올리므로 그림으로. 휴대폰은 공유 창에서 인스타 고르기, 안 되면 저장 */
+$('saveImg').onclick = async () => {
+  const b0 = R.blob;
+  if (MOBILE && b0 && navigator.canShare) {
+    const file = new File([b0], fileName(), {type:'image/png'});
+    if (navigator.canShare({files:[file]})) {
+      try { await navigator.share({files:[file]}); return; }
+      catch(e){ if (e && e.name==='AbortError') return; }
+    }
+  }
+  $('saveImg').textContent='만드는 중…';
   try{
-    const c = await makeImage(), blob = await toBlob(c), file = new File([blob], fileName(), {type:'image/png'});
-    const text = `우리 회사에 어울리는 사무실은 '${TYPES[R.t].name}' — 스페이스베이스 사무실 취향 테스트`;
-    if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file], text, url:location.href});
-    else await navigator.share({title:'사무실 취향 테스트', text, url:location.href});
-  }catch(e){ if(e && e.name!=='AbortError') toast('공유하지 못했어요. 링크 복사를 써 주세요.'); }
+    const blob = b0 || await toBlob(await makeImage()), url = URL.createObjectURL(blob);
+    $('imgOut').src = url; $('imgBox').hidden=false;
+    const a=document.createElement('a'); a.href=url; a.download=fileName(); document.body.appendChild(a); a.click(); a.remove();
+    $('imgTip').textContent = MOBILE ? '저장이 안 되면 위 그림을 길게 눌러 \'사진에 저장\'한 뒤 인스타에 올리세요.' : '그림을 내려받았어요. 휴대폰으로 옮겨 인스타 게시물·스토리에 올리세요.';
+  }catch(e){ toast('그림을 만들지 못했어요. 화면을 캡처해 주세요.'); }
+  $('saveImg').textContent='인스타에 올릴 그림';
 };
 }
 </script>
