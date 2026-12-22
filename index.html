@@ -690,9 +690,10 @@ const RF = [
   const TASTE = {natural:'포근한 내추럴형 (나무·베이지 톤, 편한 라운지)', color:'생기 넘치는 컬러형 (색 포인트·식물·모이는 라운지)', gallery:'정돈된 갤러리형 (흰색·회색, 깔끔하고 조용하게)', signature:'또렷한 시그니처형 (진한 색·금속, 로고 벽)'};
   const tk = new URLSearchParams(location.search).get('taste');
   if (TASTE[tk]) {
-    const dd = $('rf_designDirection'); if (dd && !dd.value) dd.value = '취향 테스트 결과: ' + TASTE[tk];
+    const from3d = new URLSearchParams(location.search).get('tasteFrom') === '3d', src = from3d ? '3D에서 고른 분위기' : '취향 테스트 결과';
+    const dd = $('rf_designDirection'); if (dd && !dd.value) dd.value = src + ': ' + TASTE[tk];
     const n = document.createElement('div'); n.className = 'tasteNote';
-    n.textContent = `취향 테스트 결과 '${TASTE[tk].split(' (')[0]}'을 견적 상담의 '원하는 분위기' 칸에 넣어 뒀어요. 평수부터 넣어 보세요.`;
+    n.textContent = `${src} '${TASTE[tk].split(' (')[0]}'을 견적 상담의 '원하는 분위기' 칸에 넣어 뒀어요.${from3d ? '' : ' 평수부터 넣어 보세요.'}`;
     document.querySelector('header')?.appendChild(n);
   }
 })();function rv(k){ // 견적 요청서 칸 값 읽기

@@ -375,6 +375,7 @@ $p('planOpen2') && ($p('planOpen2').onclick = e => { e.preventDefault(); openPla
     document.querySelector('header').appendChild(n); render(); } }
 // 3D로 꾸며 보기 링크
 if (hd) { hd.insertAdjacentHTML('beforeend', `<p class="planLink" style="margin-top:4px;font-size:14px">공간을 눈으로 보고 싶나요? <a href="3d/" id="open3d" style="color:#111;font-weight:700">우리 사무실 3D로 꾸며 보기 →</a></p>`);
-  $p('open3d').onclick = e => { const t = new URLSearchParams(location.search).get('taste'); e.currentTarget.href = `3d/?py=${Math.round(netPy()*10)/10}&feel=${S.feel}${t?'&taste='+t:''}`; }; }
+  $p('open3d').onclick = e => { const t = new URLSearchParams(location.search).get('taste'); const r = ['mtS','mtM','mtL','exec','booth','relax','guest','store'].map(k => S[k]||0).join('-'); // 도우미에서 고른 실 개수도 함께
+    e.currentTarget.href = `3d/?py=${Math.round(netPy()*10)/10}&feel=${S.feel}&r=${r}&lg=${$('lounge').checked?1:0}${t?'&taste='+t:''}`; }; }
 if (new URLSearchParams(location.search).get('plan') === '1') setTimeout(openPlan, 50);
 }
